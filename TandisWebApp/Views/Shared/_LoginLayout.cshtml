@@ -24,8 +24,10 @@
         /* صفحهٔ بارگذاری (لوگو + چرخنده) فقط در بارگذاری واقعی صفحه؛
            چرخش کارت بین ورود/ثبت‌نام این صفحه را نشان نمی‌دهد. */
         (function () {
+            // صفحهٔ ثبت‌نام همیشه با صفحهٔ بارگذاری باز می‌شود (چه از ورود، چه از میز خدمات)
+            var isRegister = @(isRegisterPage ? "true" : "false");
             try {
-                if (sessionStorage.getItem('authFlip') !== '1') document.documentElement.classList.add('auth-booting');
+                if (isRegister || sessionStorage.getItem('authFlip') !== '1') document.documentElement.classList.add('auth-booting');
             } catch (e) {
                 document.documentElement.classList.add('auth-booting');
             }
@@ -104,6 +106,7 @@
     <link rel="stylesheet" href="~/css/theme-arctic.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme-glass.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme-cool-mist.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/smooth-perf.css" asp-append-version="true" />
     <style>
         /* ============================================================
            صفحهٔ ورود / ثبت‌نام — همان زبان طراحی میز خدمات:

@@ -54,6 +54,8 @@
             '          <div class="d-grid gap-2">' +
             '            <button type="button" id="posPayBtnCredit" class="btn btn-success btn-lg"><i class="bi bi-credit-card" aria-hidden="true"></i> پرداخت از اعتبار</button>' +
             '            <button type="button" id="posPayBtnPos" class="btn btn-primary btn-lg"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i> پرداخت با دستگاه POS</button>' +
+            // ✅ مبلغ صفر: هیچ پرداختی لازم نیست؛ فقط ثبت و فیش
+            '            <button type="button" id="posPayBtnFree" class="btn btn-success btn-lg" style="display:none"><i class="bi bi-check2-circle" aria-hidden="true"></i> ثبت و دریافت فیش</button>' +
             '          </div>' +
             '        </div>' +
             // ---- مرحله انتظار POS ----
@@ -73,6 +75,7 @@
 
         $('#posPayBtnCredit').click(onCreditClick);
         $('#posPayBtnPos').click(onPosClick);
+        $('#posPayBtnFree').click(onFreeClick);
         $('#posPayBtnBack').click(function () {
             stopPoll();
             clearTimeout(st.busyTimer);
@@ -167,7 +170,23 @@
             setBusy(false);
             if (res.success) {
                 $('#posPayModal').modal('hide');
-                if (typeof st.opts.onDone === 'function') st.opts.onDone(res);
+                if (typeof st.opts.onDone === 'function') st.opts.onDone(res, 'credit');
+            }
+        }, function () { setBusy(false); });
+    }
+
+    // ============================================================
+    //  مبلغ صفر (تعرفه/دورهٔ رایگان) — بدون هیچ ارسالی به کارت‌خوان
+    // ============================================================
+    function onFreeClick() {
+        if (st.busy) return;
+        setBusy(true);
+        var body = Object.assign({}, st.opts.payload, { method: 'credit', posTxnId: null });
+        apiCall(st.opts.buyUrl, 'POST', body, function (res) {
+            setBusy(false);
+            if (res.success) {
+                $('#posPayModal').modal('hide');
+                if (typeof st.opts.onDone === 'function') st.opts.onDone(res, 'free');
             }
         }, function () { setBusy(false); });
     }
@@ -287,7 +306,7 @@
             setBusy(false);
             if (res.success) {
                 $('#posPayModal').modal('hide');
-                if (typeof st.opts.onDone === 'function') st.opts.onDone(res);
+                if (typeof st.opts.onDone === 'function') st.opts.onDone(res, 'pos');
             } else {
                 // پول کسر شده ولی ثبت ناموفق → تلاش مجدد (تراکنش هنوز مصرف نشده)
                 showError('مبلغ از کارت کسر شد اما ثبت خرید ناموفق بود: ' +
@@ -334,7 +353,20 @@
 
         setBusy(false);
         showStep('choose');
+
+        // ✅ مبلغ صفر → نه اعتبار لازم است، نه کارت‌خوان
+        var free = Number(opts.amount || 0) <= 0;
+        $('#posPayBtnFree').toggle(free);
+        $('#posPayBtnCredit, #posPayBtnPos').toggle(!free);
+        $('#posPayCredit').closest('.mb-3').toggle(!free);
+        $('#posPayCreditNote').hide();
+
         $('#posPayModal').modal('show');
-        loadCredit();
+        if (free) {
+            st.credit = 0;
+            refreshCreditButton();
+        } else {
+            loadCredit();
+        }
     };
 })();

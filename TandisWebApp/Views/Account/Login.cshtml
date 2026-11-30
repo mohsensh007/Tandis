@@ -27,7 +27,7 @@
             <input type="password" id="txtOldPass" class="form-control" />
         </div>
         <div class="mb-3">
-            <label class="form-label">رمز جدید (حداقل ۸ کاراکتر)</label>
+            <label class="form-label">رمز جدید (حداقل ۴ کاراکتر)</label>
             <input type="password" id="txtNewPass" class="form-control" />
         </div>
         <div class="mb-3">
@@ -138,7 +138,7 @@
             var conf = $('#txtConfirmPass').val();
 
             if (!old || !newP || !conf) { showToast('تمام فیلدها را پر کنید', 'error'); return; }
-            if (newP.length < 8) { showToast('رمز جدید باید حداقل ۸ کاراکتر باشد', 'error'); return; }
+            if (newP.length < 4) { showToast('رمز جدید باید حداقل ۴ کاراکتر باشد', 'error'); return; }
             if (newP !== conf) { showToast('رمز جدید و تکرار آن مطابقت ندارد', 'error'); return; }
 
             // ✅ API متفاوت برای ادمین و عضو

@@ -1,0 +1,63 @@
+/* ============================================================
+   لایهٔ «نرمی» — سبک‌سازی رندر برای اسکرول و جابه‌جایی بین صفحات
+   ------------------------------------------------------------
+   تصویر کلی بدون تغییر می‌ماند؛ فقط گران‌ترین بخش‌های رنگ‌آمیزی
+   (backdrop-filter روی عناصر تزئینی و شعاع‌های بزرگ بلور) کم می‌شوند.
+   ============================================================ */
+
+/* ۱) کاهش شعاع بلور: هزینهٔ backdrop-filter با شعاع و تعداد لایه‌ها بالا می‌رود.
+      کاهش چند پیکسلی در ظاهر شیشه تقریباً دیده نمی‌شود ولی اسکرول روان‌تر می‌شود. */
+html[data-theme] {
+    --g-blur: 10px;
+    --g-blur-strong: 14px;
+    --g-blur-main: 12px;
+    --g-blur-card: 9px;
+    --g-blur-nested: 7px;
+}
+
+/* ۲) عناصر کوچک/تزئینی بلور ندارند: این‌ها سطح کمی از پس‌زمینه را می‌پوشانند،
+      بنابراین بلورشان تقریباً دیده نمی‌شود اما هر فریم هزینهٔ نمونه‌برداری دارد. */
+html[data-theme] body :is(
+    .badge,
+    .status-chip,
+    .sans-pill,
+    .membership-chip,
+    .nav-icon,
+    .cf-icon,
+    .mp-ex,
+    .header-clock,
+    .mh2-clock,
+    .form-control,
+    .form-select,
+    .input-group-text,
+    input:not([type=checkbox]):not([type=radio]),
+    select,
+    textarea
+) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* ۳) بلور تودرتو: کارت شیشه‌ای داخل کارت شیشه‌ای دیگر بلور جداگانه نمی‌گیرد؛
+      نتیجهٔ بصری تقریباً یکسان است ولی هر فریم یک لایهٔ نمونه‌برداری کمتر دارد. */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2)
+    :is(.card, .glass-card, .panel) :is(.card-body, .card-header, .purple-style) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* ۴) کارت‌های کوچک تکرارشونده (منوی پنل عضو و لیست‌ها) با شعاع کمتر:
+      تعدادشان زیاد است و هزینهٔ بلور هر کدام هنگام اسکرول جمع می‌شود. */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2)
+    :is(.nav-card, .mp-entry, .ath-card, .stat-card, .sanse-card) {
+    -webkit-backdrop-filter: blur(7px) saturate(1.1) !important;
+    backdrop-filter: blur(7px) saturate(1.1) !important;
+}
+
+/* ۵) سایه‌های بزرگِ نرم روی کارت‌های تکراری در موبایل حذف می‌شوند:
+      ترکیب سایهٔ بزرگ + بلور، هنگام اسکرول لیست‌های بلند سنگین است. */
+@media (max-width: 767.98px) {
+    html[data-theme] body :is(.card, .purple-style, .glass-card, .panel, .commerce-card) {
+        box-shadow: 0 6px 16px color-mix(in srgb, var(--g-text) 14%, transparent) !important;
+    }
+}

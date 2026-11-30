@@ -432,10 +432,14 @@
         }
 
         var renewAmountDisplay = '';
+        var renewName = '';
+        var renewIsRenew = false;
 
         function openRenew(id, name, display, isRenew) {
             selectedSanse = id;
             renewAmountDisplay = display;
+            renewName = name || '';
+            renewIsRenew = isRenew === true;
 
             // ✅ عنوان و دکمه مودال هوشمند
             var icon = isRenew ? 'bi-arrow-repeat' : 'bi-plus-circle';
@@ -489,8 +493,24 @@
                 buyUrl: '/api/Register/Renew',
                 payload: payload,
                 title: 'پرداخت ثبت‌نام / تمدید دوره',
-                onDone: function (res) {
+                onDone: function (res, method) {
                     showToast(res.message, 'success');
+
+                    // ✅ فیش تمدید / ثبت‌نام روی صفحه (بدون چاپ)
+                    if (window.MemberReceipt) {
+                        window.MemberReceipt.show({
+                            title: renewIsRenew ? 'فیش تمدید دوره' : 'فیش ثبت‌نام دوره',
+                            partySub: renewName ? ('رشته: ' + renewName) : null,
+                            rows: [{ name: renewName || 'دوره ورزشی', qty: 1, amount: amount }],
+                            total: amount,
+                            paymentMethod: method === 'free' ? 'رایگان' : (method === 'pos' ? 'کارتخوان' : 'اعتبار ورزشی'),
+                            note: 'تاریخ شروع دوره: ' + date.replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; })
+                        }, function () {
+                            window.location.href = '/Home';
+                        });
+                        return;
+                    }
+
                     filterSanses($('#categoryList li.active').data('id') || 0);
                     setTimeout(function () {
                         window.location.href = '/Home';

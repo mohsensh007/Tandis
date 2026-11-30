@@ -263,10 +263,13 @@ app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx =>
     {
-        if (ctx.Context.Request.Path.Equals("/sw.js", StringComparison.OrdinalIgnoreCase))
+        var path = ctx.Context.Request.Path.Value ?? "";
+        if (ctx.Context.Request.Path.Equals("/sw.js", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/manifest.json", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/manifest.webmanifest", StringComparison.OrdinalIgnoreCase))
         {
-            // Service-worker updates must be revalidated; an immutable cache
-            // header can keep Chrome on an old installability/offline version.
+            // ✅ مانیفست و سرویس‌ورکر هرگز immutable کش نمی‌شوند؛ وگرنه گوشی‌ها
+            // نسخهٔ قدیمی مانیفست را نگه می‌دارند و آیکن/حالت «اپ» به‌روز نمی‌شود.
             ctx.Context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
         }
         else
@@ -292,6 +295,21 @@ if (Directory.Exists(fontsPath))
         }
     });
 }
+
+// ✅ سیاست کش:
+//    - فایل‌های استاتیک (css/js/lib/fonts/images) بالا با max-age یک‌ساله و immutable
+//      سرو می‌شوند + asp-append-version هش نسخه را به آدرس می‌افزاید ⇒ سریع و بدون تداخل.
+//    - پاسخ‌های پویا (HTML و API) هرگز کش نمی‌شوند تا دادهٔ کاربر قبلی (عکس چهره،
+//      اعتبار، سانس‌ها) در مرورگر باقی نماند و باعث نمایش اطلاعات نفر قبلی نشود.
+//    این middleware بعد از UseStaticFiles قرار دارد، پس فایل‌های استاتیک را لمس نمی‌کند.
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    if (!headers.ContainsKey("Cache-Control"))
+        headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0";
+    headers["Pragma"] = "no-cache";
+    await next();
+});
 
 app.UseRouting();
 app.UseCors("AllowAll");

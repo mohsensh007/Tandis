@@ -513,6 +513,7 @@
     <link rel="stylesheet" href="~/css/theme-arctic.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme-glass.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme-cool-mist.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/smooth-perf.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-glass.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-report-glass.css" asp-append-version="true" />
 </head>
@@ -667,7 +668,7 @@
                         <input type="password" id="cpOld" class="form-control" autocomplete="current-password" />
                     </div>
                     <div class="mb-2">
-                        <label class="form-label small">رمز جدید (حداقل ۸ کاراکتر)</label>
+                        <label class="form-label small">رمز جدید (حداقل ۴ کاراکتر)</label>
                         <input type="password" id="cpNew" class="form-control" autocomplete="new-password" />
                     </div>
                     <div class="mb-2">
@@ -797,7 +798,7 @@
         $('#btnSubmitChangePass').on('click', function () {
             var old = $('#cpOld').val(), nw = $('#cpNew').val(), cf = $('#cpConf').val();
             if (!old || !nw || !cf) { showToast('تمام فیلدها را پر کنید', 'error'); return; }
-            if (nw.length < 8) { showToast('رمز جدید باید حداقل ۸ کاراکتر باشد', 'error'); return; }
+            if (nw.length < 4) { showToast('رمز جدید باید حداقل ۴ کاراکتر باشد', 'error'); return; }
             if (nw === old) { showToast('رمز جدید نباید با رمز فعلی یکسان باشد', 'error'); return; }
             if (nw !== cf) { showToast('رمز جدید و تکرار آن مطابقت ندارد', 'error'); return; }
 

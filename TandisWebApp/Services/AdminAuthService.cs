@@ -217,8 +217,8 @@ namespace TandisWebApp.Services
         /// <summary>تغییر رمز عبور مدیر</summary>
         public async Task<(bool ok, string msg)> ChangePasswordAsync(int userID, string oldPass, string newPass, string confirmPass)
         {
-            if (string.IsNullOrWhiteSpace(newPass) || newPass.Length < 8)
-                return (false, "رمز جدید باید حداقل ۸ کاراکتر باشد.");
+            if (string.IsNullOrWhiteSpace(newPass) || newPass.Length < 4)
+                return (false, "رمز جدید باید حداقل ۴ کاراکتر باشد.");
             if (newPass == oldPass)
                 return (false, "رمز جدید نباید با رمز فعلی یکسان باشد.");
             if (newPass != confirmPass)

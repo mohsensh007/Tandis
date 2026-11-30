@@ -34,7 +34,7 @@ namespace TandisWebApp.DTOs
         public string OldPassword { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "رمز جدید را وارد کنید")]
-        [StringLength(50, MinimumLength = 3, ErrorMessage = "رمز جدید حداقل ۳ کاراکتر")]
+        [StringLength(50, MinimumLength = 4, ErrorMessage = "رمز جدید حداقل ۴ کاراکتر")]
         public string NewPassword { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "تکرار رمز را وارد کنید")]

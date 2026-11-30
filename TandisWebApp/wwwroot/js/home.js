@@ -185,9 +185,29 @@ window.buySingleSession = function (sanseID, sessionDate, amountDisplay, btn) {
         buyUrl: '/api/Ticket/BuySingleSession',
         payload: { sportSanseID: sanseID, sessionDateShamsi: sessionDate || null },
         title: 'پرداخت تک جلسه (' + dateLabel + ')',
-        onDone: function (res) {
+        onDone: function (res, method) {
             if (typeof showToast === 'function') showToast(res.message, 'success');
-            else alert(res.message);
+
+            // ✅ فیش تک جلسه روی صفحه (بدون چاپ)
+            if (window.MemberReceipt) {
+                var card = btn && btn.closest ? btn.closest('.ss-card') : null;
+                var titleNode = card ? card.querySelector('.ss-title') : null;
+                var sessionName = titleNode ? titleNode.textContent.trim() : 'تک جلسه';
+                window.MemberReceipt.show({
+                    title: 'فیش تک جلسه',
+                    partySub: 'تاریخ جلسه: ' + dateLabel,
+                    rows: [{ name: sessionName, qty: 1, amount: amount }],
+                    total: amount,
+                    paymentMethod: method === 'free' ? 'رایگان' : (method === 'pos' ? 'کارتخوان' : 'اعتبار ورزشی'),
+                    note: 'این فیش فقط برای همین جلسه معتبر است'
+                }, function () {
+                    if (singleSessionModal) singleSessionModal.hide();
+                    loadDashboardData();
+                    setTimeout(function () { location.reload(); }, 400);
+                });
+                return;
+            }
+
             if (singleSessionModal) singleSessionModal.hide();
             loadDashboardData();
             setTimeout(function () { location.reload(); }, 1500);

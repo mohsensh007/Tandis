@@ -1,14 +1,15 @@
 {
-  "name": "تندیس",
+  "name": "تندیس — پنل اعضا",
   "short_name": "تندیس",
   "description": "پنل اعضای باشگاه",
   "id": "/",
-  "start_url": "/Account/Login",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "theme_color": "#0f172a",
-  "background_color": "#0f172a",
+  "theme_color": "#DCE5F0",
+  "background_color": "#DCE5F0",
   "lang": "fa",
   "dir": "rtl",
   "prefer_related_applications": false,
@@ -24,6 +25,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/images/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

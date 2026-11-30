@@ -120,7 +120,7 @@
                 @if (ViewData["HasFace"] as bool? == true)
                 {
                     <!-- فقط وقتی عکس چهره وجود داره -->
-                    <img src="/Profile/MyFace" alt="تصویر چهره"
+                    <img src="/Profile/MyFace?v=@(User.FindFirst("MemberID")?.Value ?? "0")&t=@DateTime.UtcNow.Ticks" alt="تصویر چهره"
                          class="rounded-circle border border-light"
                          style="width:120px;height:120px;object-fit:cover;" />
                 }

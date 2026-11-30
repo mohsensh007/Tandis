@@ -142,18 +142,41 @@ if (typeof window.__SITE_LOADED__ === 'undefined') {
             return compact;
         }
 
+        // ✅ کارایی: تغییرات DOM دسته‌بندی و یک‌بار در هر فریم پردازش می‌شوند.
+        //    قبلاً هر تغییر کوچک (ساعت هدر، هر ردیف لیست) یک پیمایش کامل ایجاد می‌کرد
+        //    و باعث لگ هنگام اسکرول و جابه‌جایی بین بخش‌ها می‌شد.
+        var pendingRoots = [];
+        var scheduled = false;
+
+        function flushFaify() {
+            scheduled = false;
+            var roots = pendingRoots;
+            pendingRoots = [];
+            var compact = compactRoots(roots);
+            for (var k = 0; k < compact.length; k++) faify(compact[k]);
+        }
+
+        function queueFaify(node) {
+            if (!node) return;
+            if (node.nodeType === 1 && (FA_SKIP_TAGS[node.tagName] || node.isContentEditable)) return;
+            if (node.nodeType === 1 && node.closest && node.closest('[data-no-fa]')) return;
+            if (pendingRoots.length < 40 && pendingRoots.indexOf(node) !== -1) return;
+            pendingRoots.push(node);
+            if (scheduled) return;
+            scheduled = true;
+            if (window.requestAnimationFrame) window.requestAnimationFrame(flushFaify);
+            else setTimeout(flushFaify, 16);
+        }
+
         new MutationObserver(function (mutations) {
-            var roots = [];
             for (var i = 0; i < mutations.length; i++) {
                 var m = mutations[i];
                 if (m.type === 'characterData') {
-                    roots.push(m.target);
+                    queueFaify(m.target);
                 } else if (m.type === 'childList') {
-                    for (var j = 0; j < m.addedNodes.length; j++) roots.push(m.addedNodes[j]);
+                    for (var j = 0; j < m.addedNodes.length; j++) queueFaify(m.addedNodes[j]);
                 }
             }
-            var compact = compactRoots(roots);
-            for (var k = 0; k < compact.length; k++) faify(compact[k]);
         }).observe(document.body, { subtree: true, childList: true, characterData: true });
     }
 
@@ -229,7 +252,10 @@ if (typeof window.__SITE_LOADED__ === 'undefined') {
     // ===== فراخوانی API =====
     function apiCall(url, method, data, onSuccess, onFail) {
         forceHideLoading();
-        showLoading();
+        // ✅ لودر فقط برای درخواست‌های کندتر از ۲۵۰ میلی‌ثانیه باز می‌شود؛
+        //    این کار پرشِ تمام‌صفحه در هر کلیک و هر جابه‌جایی صفحه را حذف می‌کند.
+        var slowLoadingTimer = setTimeout(function () { showLoading(); }, 250);
+        function endLoading() { clearTimeout(slowLoadingTimer); hideLoading(); }
 
         var token = localStorage.getItem('token') || sessionStorage.getItem('token');
         var headers = { 'Content-Type': 'application/json' };
@@ -252,7 +278,7 @@ if (typeof window.__SITE_LOADED__ === 'undefined') {
                     res = { message: text || 'Invalid response' };
                 }
 
-                hideLoading();
+                endLoading();
                 if (response.ok) {
                     if (onSuccess) onSuccess(res);
                 } else {
@@ -262,7 +288,7 @@ if (typeof window.__SITE_LOADED__ === 'undefined') {
                 }
             })
             .catch(function (error) {
-                hideLoading();
+                endLoading();
                 var msg = error.message || 'خطا در ارتباط با سرور';
                 showToast(msg, 'error');
                 if (typeof onFail === 'function') {

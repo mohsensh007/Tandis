@@ -79,6 +79,21 @@
         openPaymentModal(options);
     }
 
+    // ✅ فیش تراکنش روی صفحه (بدون ارسال به پرینتر)
+    function showReceipt(data) {
+        if (window.MemberReceipt && typeof window.MemberReceipt.show === 'function') {
+            window.MemberReceipt.show(data);
+        }
+    }
+
+    function payLabel(method, creditType) {
+        if (method === 'free') return 'رایگان';
+        if (method === 'pos') return 'کارتخوان';
+        if (creditType === 'buffet') return 'اعتبار فروشگاه و بوفه';
+        if (creditType === 'service') return 'اعتبار خدمات';
+        return 'اعتبار ورزشی';
+    }
+
     function actionFromTarget(target) {
         while (target && target !== root) {
             if (target.getAttribute && target.getAttribute('data-commerce-action')) return target;
@@ -109,7 +124,7 @@
                     '</div>' +
                 '</div>' +
                 '<div class="commerce-card-action">' +
-                    '<button type="button" class="commerce-buy" data-commerce-action="' + config.action + '" data-id="' + id + '" data-amount="' + amount + '">' +
+                    '<button type="button" class="commerce-buy" data-commerce-action="' + config.action + '" data-id="' + id + '" data-amount="' + amount + '" data-title="' + escapeHtml(title) + '" data-subtitle="' + escapeHtml(subtitle) + '">' +
                         '<i class="bi bi-wallet2" aria-hidden="true"></i> خرید' +
                     '</button>' +
                 '</div>' +
@@ -316,14 +331,26 @@
         var items = state.basket.map(function (item) {
             return { stuffID: item.stuffID, unitPrice: item.unitPrice, count: item.count };
         });
+        var receiptRows = state.basket.map(function (item) {
+            return { name: item.name, unitPrice: item.unitPrice, count: item.count };
+        });
         requestPurchase({
             amount: total,
             creditType: 'buffet',
             buyUrl: '/api/Shop/Buy',
             payload: { items: items, isBuffet: state.isBuffet },
             title: state.isBuffet ? 'پرداخت بوفه' : 'پرداخت فروشگاه',
-            onDone: function (res) {
+            onDone: function (res, method) {
                 showToast(res.message || 'خرید با موفقیت ثبت شد', 'success');
+                showReceipt({
+                    title: state.isBuffet ? 'فیش خرید بوفه' : 'فیش خرید فروشگاه',
+                    rows: receiptRows.map(function (line) {
+                        return { name: line.name, qty: line.count, amount: line.unitPrice };
+                    }),
+                    total: total,
+                    paymentMethod: payLabel(method, 'buffet'),
+                    note: 'مبلغ این خرید از اعتبار فروشگاه و بوفه شما یا کارت‌خوان پرداخت شد'
+                });
                 state.basket = [];
                 renderBasket();
                 if (typeof window.refreshDashboardCredits === 'function') window.refreshDashboardCredits();
@@ -335,22 +362,44 @@
         var action = button.getAttribute('data-commerce-action');
         var id = integer(button.getAttribute('data-id'));
         if (action === 'buy-service') {
+            var serviceTitle = button.getAttribute('data-title') || 'خدمات';
+            var serviceSub = button.getAttribute('data-subtitle') || '';
+            var serviceAmount = numberValue(button.getAttribute('data-amount'));
             requestPurchase({
-                amount: numberValue(button.getAttribute('data-amount')),
+                amount: serviceAmount,
                 creditType: 'service', buyUrl: '/api/Service/Buy',
                 payload: { serviceID: id }, title: 'پرداخت سرویس',
-                onDone: function (res) {
+                onDone: function (res, method) {
                     showToast(res.message || 'خرید سرویس با موفقیت ثبت شد', 'success');
+                    showReceipt({
+                        title: 'فیش خرید خدمات',
+                        partySub: serviceSub || null,
+                        rows: [{ name: serviceTitle, qty: 1, amount: serviceAmount }],
+                        total: serviceAmount,
+                        paymentMethod: payLabel(method, 'service'),
+                        note: 'این فیش فقط جهت اطلاع شما صادر شده است'
+                    });
                     if (typeof window.refreshDashboardCredits === 'function') window.refreshDashboardCredits();
                 }
             });
         } else if (action === 'buy-ticket') {
+            var ticketTitle = button.getAttribute('data-title') || 'بلیت';
+            var ticketSub = button.getAttribute('data-subtitle') || '';
+            var ticketAmount = numberValue(button.getAttribute('data-amount'));
             requestPurchase({
-                amount: numberValue(button.getAttribute('data-amount')),
+                amount: ticketAmount,
                 creditType: 'sport', buyUrl: '/api/Ticket/Buy',
                 payload: { tarefeID: id }, title: 'پرداخت بلیت',
-                onDone: function (res) {
+                onDone: function (res, method) {
                     showToast(res.message || 'بلیت با موفقیت صادر شد', 'success');
+                    showReceipt({
+                        title: 'فیش خرید بلیت',
+                        partySub: ticketSub ? ('سانس: ' + ticketSub) : null,
+                        rows: [{ name: ticketTitle, qty: 1, amount: ticketAmount }],
+                        total: ticketAmount,
+                        paymentMethod: payLabel(method, 'sport'),
+                        note: 'این بلیت فقط برای همان سانس معتبر است'
+                    });
                     if (typeof window.refreshDashboardCredits === 'function') window.refreshDashboardCredits();
                 }
             });

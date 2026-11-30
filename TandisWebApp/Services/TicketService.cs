@@ -80,6 +80,14 @@ namespace TandisWebApp.Services
 
                 long amount = tarefe.Amount ?? 0;
 
+                // ✅ تعرفهٔ رایگان (مبلغ صفر): هیچ چیزی به کارت‌خوان ارسال نمی‌شود و بلیت همان لحظه صادر می‌شود
+                if (amount <= 0)
+                {
+                    mode = "credit";
+                    posPrepare = false;
+                    posConfirm = false;
+                }
+
                 // شماره بلیت بعدی
                 int nextTicketNo = (await _db.ACC_Tickets.MaxAsync(x => (int?)x.TicketNo) ?? 0) + 1;
 
@@ -141,6 +149,17 @@ namespace TandisWebApp.Services
                         };
                 }
 
+                // ✅ PosID فقط وقتی پر می‌شود که دستگاه در Gen_PosTbl وجود داشته باشد
+                // (کلید خارجی FK_ACC_Ticket_Gen_PosTbl مقدار ۰ را قبول نمی‌کند)
+                byte? posId = null;
+                if (mode == "pos")
+                {
+                    posId = await _db.Gen_PosTbls.AsNoTracking()
+                        .Where(p => p.PosID == _pos.ConfiguredPosId)
+                        .Select(p => (byte?)p.PosID)
+                        .FirstOrDefaultAsync();
+                }
+
                 // ساخت بلیت
                 var ticket = new ACC_Ticket
                 {
@@ -155,7 +174,7 @@ namespace TandisWebApp.Services
                     UserID = WEB_USER_ID,
                     FullName = member.p.FullName,
                     IsPos = mode == "pos",
-                    PosID = mode == "pos" ? _pos.ConfiguredPosId : (byte)0,
+                    PosID = posId,
                     TicketDesc = "خرید از طریق وب‌اپ",
                     ShiftID = shiftID,
                     CreationDate = _helper.GetToday(),

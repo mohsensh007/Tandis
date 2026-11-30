@@ -81,7 +81,11 @@ namespace TandisWebApp.Controllers
             if (bytes == null || bytes.Length == 0)
                 return NotFound();
 
-            Response.Headers["Cache-Control"] = "public, max-age=86400";
+            // ⛔ عکس عضو هرگز کش نشود: آدرس این تصویر برای همهٔ اعضا یکسان است،
+            //    کشِ مرورگر باعث می‌شد پس از ورود کاربر دیگر، عکس عضو قبلی نمایش داده شود.
+            Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0";
+            Response.Headers["Pragma"] = "no-cache";
+            Response.Headers["Expires"] = "0";
             return File(bytes, ProfileService.DetectImageType(bytes));
         }
         

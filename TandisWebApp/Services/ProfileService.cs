@@ -172,36 +172,60 @@ namespace TandisWebApp.Services
 
             return bytes != null && bytes.Length > 0;
         }
-        /// <summary>دریافت نام باشگاه از جدول Sec_Systems (SystemID=1)</summary>
-        public async Task<string> GetClubNameAsync()
+        // ✅ نام و لوگوی باشگاه در همهٔ layout‌ها (هر بار رندر صفحه) خوانده می‌شوند.
+        //    کش کوتاه‌مدت حافظه‌ای، یک رفت‌وبرگشت دیتابیس را از هر درخواست صفحه حذف می‌کند
+        //    (تأثیر مستقیم روی سرعت باز شدن صفحات و جابه‌جایی بین بخش‌ها).
+        private static readonly object _clubCacheLock = new object();
+        private static string? _clubNameCache;
+        private static byte[]? _clubLogoCache;
+        private static DateTime _clubCacheAt = DateTime.MinValue;
+        private static readonly TimeSpan ClubCacheTtl = TimeSpan.FromMinutes(3);
+
+        private async Task<(string? name, byte[]? logo)> GetClubInfoCachedAsync()
         {
+            lock (_clubCacheLock)
+            {
+                if (DateTime.UtcNow - _clubCacheAt < ClubCacheTtl && _clubNameCache != null)
+                    return (_clubNameCache, _clubLogoCache);
+            }
+
+            string? name = null;
+            byte[]? logo = null;
             try
             {
                 var sys = await _db.Sec_Systems
                     .AsNoTracking()
                     .FirstOrDefaultAsync(s => s.SystemID == 1);
-                return sys?.ClubName ?? "باشگاه تندیس";
+                name = sys?.ClubName;
+                logo = sys?.Logo;
             }
             catch
             {
-                return "باشگاه تندیس";
+                // در خطا مقدار کش‌شدهٔ قبلی را نگه می‌داریم.
+                lock (_clubCacheLock) { return (_clubNameCache, _clubLogoCache); }
             }
+
+            lock (_clubCacheLock)
+            {
+                _clubNameCache = name;
+                _clubLogoCache = logo;
+                _clubCacheAt = DateTime.UtcNow;
+            }
+            return (name, logo);
+        }
+
+        /// <summary>دریافت نام باشگاه از جدول Sec_Systems (SystemID=1)</summary>
+        public async Task<string> GetClubNameAsync()
+        {
+            var info = await GetClubInfoCachedAsync();
+            return info.name ?? "باشگاه تندیس";
         }
         /// <summary>دریافت لوگوی باشگاه از Sec_Systems (SystemID=1) به‌صورت بایت</summary>
         public async Task<byte[]?> GetClubLogoAsync()
         {
-            try
-            {
-                var sys = await _db.Sec_Systems
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(s => s.SystemID == 1);
-                var logo = sys?.Logo;
-                return (logo == null || logo.Length == 0) ? null : logo;
-            }
-            catch
-            {
-                return null;
-            }
+            var info = await GetClubInfoCachedAsync();
+            var logo = info.logo;
+            return (logo == null || logo.Length == 0) ? null : logo;
         }
     }
 }
