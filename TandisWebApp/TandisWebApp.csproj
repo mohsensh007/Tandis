@@ -5,6 +5,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- .NET 9+ apphost را با فلگ CET (شادو استک) می‌سازد. روی ویندوزهای CET-capable،
+         دیباگر ویژوال استودیو هنگام چسبیدن به پروسه thread context را عوض می‌کند و CET باعث
+         خاتمهٔ فوری پروسه می‌شود (System.ExecutionEngineException / HResult=0x80131506).
+         فقط برای Debug خاموش می‌شود تا Release همان محافظت سخت‌افزاری را داشته باشد. -->
+    <CETCompat Condition="'$(Configuration)' == 'Debug'">false</CETCompat>
   </PropertyGroup>
 
   <ItemGroup>

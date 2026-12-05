@@ -177,7 +177,10 @@ body.member-ui .member-message-title {
 /* Bottom navigation: the same local icon family as the dashboard. */
 body.member-ui #bottomNav {
     overflow: visible;
-    padding: 8px 4px 6px;
+    /* پدینگ ثابت (بدون env) تا با جمع‌شدن نوار آدرس Safari اندازه عوض نشود */
+    height: 62px;
+    box-sizing: border-box;
+    padding: 6px 4px;
     background: linear-gradient(135deg, color-mix(in srgb, var(--g-surface-solid) 80%, transparent), color-mix(in srgb, var(--g-surface-solid) 80%, transparent)) !important;
 }
 
@@ -189,8 +192,9 @@ body.member-ui #bottomNav::after {
 body.member-ui #bottomNav .bn-item {
     flex: 1 1 0;
     min-width: 0;
-    min-height: 60px;
-    padding: 6px 2px;
+    height: 100%;
+    min-height: 0;
+    padding: 4px 2px;
     gap: 5px;
     font-size: .72rem;
     line-height: 1.45;
@@ -591,7 +595,7 @@ body.member-ui :is(#docList, #trafficList, #historyList, #basketList) :is(th, td
 
 @media (max-width: 767.98px) {
     body.member-ui {
-        padding-bottom: calc(104px + env(safe-area-inset-bottom));
+        padding-bottom: 108px;
     }
 
     body.member-ui .member-main > .d-flex.justify-content-between {

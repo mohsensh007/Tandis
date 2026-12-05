@@ -31,7 +31,7 @@
             <div class="cstat-value">@Model.TodayAttendance.ToString(fa)</div>
         </div>
     </div>
-    <div class="col-6 col-md-4">
+    <div class="col-12 col-md-4">
         <a href="/Coach/Commission" class="text-decoration-none">
             <div class="purple-style cstat-card h-100">
                 <div class="cstat-icon grad-turquoise"><i class="bi bi-cash-coin"></i></div>
@@ -236,8 +236,14 @@
     }
 
     .cstat-link {
-        font-size: 1rem;
+        font-size: .95rem;
         color: var(--g-primary);
+        flex-wrap: nowrap;
+        white-space: nowrap;
+    }
+
+    .cstat-link i {
+        font-size: .85em;
     }
 
     .cstat-hint {

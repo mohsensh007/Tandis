@@ -281,11 +281,14 @@ html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.commerce-
 }
 
 html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.commerce-panel-head, .commerce-cart-head) {
-    border-bottom: 1px solid color-mix(in srgb, var(--g-primary) 22%, transparent) !important;
-    background-color: transparent !important;
+    /* نوار عنوان باید روشن و خوانا باشد؛ گرادیان تیرهٔ قبلی متن را کم‌کنتراست می‌کرد */
+    padding: 8px 12px !important;
+    border: 1px solid color-mix(in srgb, var(--g-primary) 18%, transparent) !important;
+    border-radius: 14px !important;
+    background-color: color-mix(in srgb, var(--g-surface-solid) 24%, transparent) !important;
     background-image: linear-gradient(135deg,
-        color-mix(in srgb, var(--g-primary) 36%, transparent),
-        color-mix(in srgb, var(--g-surface-solid) 24%, transparent)) !important;
+        color-mix(in srgb, var(--g-primary) 12%, transparent),
+        color-mix(in srgb, var(--g-surface-solid) 26%, transparent)) !important;
     color: var(--g-text) !important;
     -webkit-text-fill-color: var(--g-text) !important;
 }

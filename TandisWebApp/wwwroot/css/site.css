@@ -38,6 +38,10 @@
 html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* پس‌زمینهٔ ریشه: در iOS Safari ناحیهٔ پایین/اوراسکرول از html رنگ می‌گیرد؛
+       بدون این، اولین رندر یک نوار سفید (پس‌زمینهٔ خود مرورگر) نشان می‌دهد */
+    min-height: 100%;
+    background-color: var(--g-surface-solid);
 }
 
 body {

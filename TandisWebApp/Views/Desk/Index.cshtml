@@ -768,6 +768,9 @@
 
         /* ✅ دکمهٔ خروج هدر: همان شیشهٔ برجستهٔ ۳بعدی با تأکید رنگی */
         html[data-theme] body:not(#lu):not(#mt-theme):not(#app) .desk-head #btnDeskLogout {
+            /* ناحیه لمس استاندارد ۴۴px (قبلاً ارتفاع ۳۲px بود) */
+            min-height: 44px;
+            min-width: 44px;
             color: var(--g-text) !important;
             border: 1px solid color-mix(in srgb, var(--g-primary) 46%, transparent) !important;
             background-color: color-mix(in srgb, var(--g-primary) 22%, transparent) !important;

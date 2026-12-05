@@ -507,6 +507,14 @@
     </style>
 </head>
 <body data-theme-switch="@(isRegisterPage ? null : "1")">
+    @* ✅ کلید روشن/تاریک فقط در صفحهٔ ورود و بالای سمت چپ *@
+    @if (!isRegisterPage)
+    {
+        <button type="button" class="theme-toggle theme-toggle-floating" data-theme-toggle
+                aria-pressed="false" aria-label="تغییر حالت روشن/تاریک" title="حالت تاریک">
+            <i class="bi bi-sun-fill" aria-hidden="true"></i>
+        </button>
+    }
     <div class="auth-boot" id="authBoot" aria-hidden="true">
         <div class="auth-boot-card">
             <div class="auth-boot-logo">

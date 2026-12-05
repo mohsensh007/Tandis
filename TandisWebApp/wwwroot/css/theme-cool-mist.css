@@ -116,6 +116,20 @@ html[data-theme], html[data-theme] body {
     color: var(--g-text) !important;
 }
 
+/* ریشه هم رنگ پوسته بگیرد تا نوار پایین iOS Safari (ناحیهٔ اوراسکرول)
+   در همان لحظهٔ اول سفید/سیاهِ پیش‌فرض مرورگر دیده نشود */
+html[data-theme] {
+    background-image: none !important;
+    background-color: var(--g-bg) !important;
+}
+
+@media (max-width: 767.98px) {
+    /* background-attachment: fixed در iOS پرش/شکاف ایجاد می‌کند */
+    html[data-theme] body:not(#lu):not(#mt-theme):not(#app) {
+        background-attachment: scroll !important;
+    }
+}
+
 html[data-theme] body:not(#lu):not(#mt-theme):not(#app) {
     background-image:
         radial-gradient(900px 560px at 92% -10%, var(--g-primary-hover), transparent 66%),

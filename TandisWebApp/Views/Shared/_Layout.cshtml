@@ -605,7 +605,11 @@
 
         /* نوار پایین موبایل */
         html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .purple-style.bottom-nav {
-            padding: 8px 8px calc(6px + env(safe-area-inset-bottom)) !important;
+            /* ارتفاع ثابت: در iOS هنگام اسکرول نوار آدرس جمع/باز می‌شود و
+               اگر پدینگ به safe-area وابسته باشد، اندازهٔ نوار پایین تغییر می‌کند */
+            height: 62px;
+            box-sizing: border-box;
+            padding: 6px 8px !important;
             border-radius: 24px !important;
             border: 1px solid color-mix(in srgb, var(--g-primary) 26%, transparent) !important;
             background-color: color-mix(in srgb, var(--g-card-solid) 62%, transparent) !important;
