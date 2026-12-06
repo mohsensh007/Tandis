@@ -52,7 +52,7 @@
                             <circle cx="21" cy="21" r="15.9155" fill="none" stroke="color-mix(in srgb, var(--g-text) 10%, transparent)" stroke-width="5"></circle>
                             <circle class="seg-reg" cx="21" cy="21" r="15.9155" fill="none" stroke="var(--g-primary)" stroke-width="5" stroke-dasharray="0 100" stroke-dashoffset="25"></circle>
                             <circle class="seg-ren" cx="21" cy="21" r="15.9155" fill="none" stroke="var(--g-primary)" stroke-width="5" stroke-dasharray="0 100" stroke-dashoffset="25"></circle>
-                            <text class="donut-center" x="21" y="23.5" text-anchor="middle" fill="var(--g-surface-solid)" font-size="7.5" font-weight="700">0</text>
+                            <text class="donut-center" x="21" y="23.5" text-anchor="middle" fill="var(--g-text)" font-size="8" font-weight="800">0</text>
                         </svg>
                     </div>
                     <div class="donut-label" id="curLabel">دوره جاری</div>
@@ -63,7 +63,7 @@
                             <circle cx="21" cy="21" r="15.9155" fill="none" stroke="color-mix(in srgb, var(--g-text) 10%, transparent)" stroke-width="5"></circle>
                             <circle class="seg-reg" cx="21" cy="21" r="15.9155" fill="none" stroke="var(--g-primary)" stroke-width="5" stroke-dasharray="0 100" stroke-dashoffset="25"></circle>
                             <circle class="seg-ren" cx="21" cy="21" r="15.9155" fill="none" stroke="var(--g-primary)" stroke-width="5" stroke-dasharray="0 100" stroke-dashoffset="25"></circle>
-                            <text class="donut-center" x="21" y="23.5" text-anchor="middle" fill="var(--g-surface-solid)" font-size="7.5" font-weight="700">0</text>
+                            <text class="donut-center" x="21" y="23.5" text-anchor="middle" fill="var(--g-text)" font-size="8" font-weight="800">0</text>
                         </svg>
                     </div>
                     <div class="donut-label" id="prevLabel">دوره قبل</div>
@@ -72,7 +72,7 @@
 
             <div class="donut-legend">
                 <span><i style="background:var(--g-primary)"></i> ثبت‌نام: <b id="curReg">0</b></span>
-                <span><i style="background:var(--g-primary)"></i> تمدید: <b id="curRen">0</b></span>
+                <span><i style="background:var(--ds-success, #0B7A52)"></i> تمدید: <b id="curRen">0</b></span>
             </div>
         </div>
     </div>
@@ -323,6 +323,17 @@
         margin-top: 6px;
     }
 
+    /* رنگ جدا برای ثبت‌نام و تمدید تا دو بخش دونات از هم تشخیص داده شوند */
+    .donut .seg-reg { stroke: var(--g-primary); }
+    .donut .seg-ren { stroke: var(--ds-success, #0B7A52); }
+
+    .donut .donut-center {
+        fill: var(--g-text);
+        paint-order: stroke;
+        stroke: color-mix(in srgb, var(--g-surface-solid) 72%, transparent);
+        stroke-width: .35px;
+    }
+
     .donut-legend {
         display: flex;
         justify-content: center;
@@ -377,6 +388,28 @@
             background: radial-gradient(circle, color-mix(in srgb, var(--g-primary) 16%, transparent), transparent 70%);
             pointer-events: none;
         }
+
+    /* دورهٔ جاری و دورهٔ قبل باید از هم جدا دیده شوند */
+    .money-cell.cur {
+        background: linear-gradient(160deg,
+            color-mix(in srgb, var(--g-primary) 14%, var(--g-card-solid)),
+            color-mix(in srgb, var(--g-primary) 4%, var(--g-card-solid)));
+        border-color: color-mix(in srgb, var(--g-primary) 40%, transparent);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 70%, transparent);
+    }
+
+    .money-cell:not(.cur) {
+        background: color-mix(in srgb, var(--g-nested-solid) 42%, var(--g-card-solid));
+        border-color: color-mix(in srgb, var(--g-text) 12%, transparent);
+    }
+
+    .money-cell:not(.cur) .mc-amount {
+        color: color-mix(in srgb, var(--g-text) 78%, transparent);
+    }
+
+    .money-cell:not(.cur) .mc-head i {
+        color: color-mix(in srgb, var(--g-text) 55%, transparent);
+    }
 
     .mc-head {
         display: flex;
@@ -565,7 +598,10 @@
     <link rel="stylesheet" href="~/css/admin-messages.css" asp-append-version="true" />
     <script>
         function faNum(n) {
-            return String(n).replace(/[0-9]/g, function(d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+            var v = Number(n);
+            if (!isFinite(v)) return String(n === null || n === undefined ? '' : n);
+            try { return v.toLocaleString('fa-IR'); }
+            catch (e) { return String(v); }
         }
 
         function esc(str) {

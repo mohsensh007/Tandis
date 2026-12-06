@@ -634,11 +634,14 @@
         height: 236px;
         margin: -118px 0 0 -118px;
         border-radius: 26px;
-        /* بدون پس‌زمینهٔ سفید: همان پس‌زمینهٔ پنل عضو دیده شود */
-        background: transparent;
-        border: 1px solid color-mix(in srgb, var(--g-primary) 26%, transparent);
-        -webkit-backdrop-filter: blur(8px);
-        backdrop-filter: blur(8px);
+        /* شیشهٔ روشن: سطح نیمه‌شفاف روی پس‌زمینهٔ پنل عضو */
+        background-color: color-mix(in srgb, var(--g-surface-solid) 26%, transparent);
+        background-image: linear-gradient(157deg,
+            color-mix(in srgb, var(--g-surface-solid) 34%, transparent) 0%,
+            color-mix(in srgb, var(--g-primary) 8%, transparent) 100%);
+        border: 1px solid color-mix(in srgb, var(--g-surface-solid) 48%, transparent);
+        -webkit-backdrop-filter: blur(12px) saturate(1.25);
+        backdrop-filter: blur(12px) saturate(1.25);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -646,17 +649,23 @@
         gap: 10px;
         color: var(--g-text);
         text-decoration: none;
-        text-shadow: 0 1px 3px color-mix(in srgb, var(--g-text) 55%, transparent);
+        text-shadow: 0 1px 3px color-mix(in srgb, var(--g-text) 40%, transparent);
         transition: transform .55s cubic-bezier(.22,.9,.35,1.1), opacity .45s;
         transform-style: preserve-3d;
-        box-shadow: 0 10px 30px color-mix(in srgb, var(--g-text) 35%, transparent);
-        text-shadow: 0 1px 3px color-mix(in srgb, var(--g-text) 55%, transparent);
+        box-shadow:
+            0 14px 28px -20px color-mix(in srgb, var(--g-text) 45%, transparent),
+            inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 62%, transparent);
     }
 
         .cf-card.cf-active {
-            background: linear-gradient(145deg, color-mix(in srgb, var(--g-primary) 72%, transparent), color-mix(in srgb, var(--g-primary) 68%, transparent));
-            border-color: color-mix(in srgb, var(--g-text) 35%, transparent);
-            box-shadow: 0 16px 40px color-mix(in srgb, var(--g-primary) 35%, transparent);
+            background-color: color-mix(in srgb, var(--g-surface-solid) 32%, transparent);
+            background-image: linear-gradient(150deg,
+                color-mix(in srgb, var(--g-surface-solid) 48%, transparent) 0%,
+                color-mix(in srgb, var(--g-primary) 16%, transparent) 100%);
+            border-color: color-mix(in srgb, var(--g-surface-solid) 66%, transparent);
+            box-shadow:
+                0 22px 40px -24px color-mix(in srgb, var(--g-primary) 50%, transparent),
+                inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 76%, transparent);
         }
 
     .cf-icon {
@@ -1725,26 +1734,36 @@
 
     html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-card {
         border-radius: 26px !important;
-        border: 1px solid color-mix(in srgb, var(--g-primary) 26%, transparent) !important;
-        background-color: transparent !important;
-        background-image: none !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
         gap: 12px;
         padding: 16px;
     }
 
+    /* شیشهٔ کارت‌های غیرفعال: پس‌زمینهٔ پنل از پشت دیده می‌شود */
     html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-card:not(.cf-active) {
-        background-color: color-mix(in srgb, var(--g-primary) 6%, transparent) !important;
-        box-shadow: none !important;
+        background-color: color-mix(in srgb, var(--g-surface-solid) 22%, transparent) !important;
+        background-image: linear-gradient(157deg,
+            color-mix(in srgb, var(--g-surface-solid) 32%, transparent) 0%,
+            color-mix(in srgb, var(--g-primary) 8%, transparent) 100%) !important;
+        border-color: color-mix(in srgb, var(--g-surface-solid) 46%, transparent) !important;
+        box-shadow:
+            0 18px 34px -26px color-mix(in srgb, var(--g-text) 55%, transparent),
+            inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 60%, transparent) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(1.3) !important;
+        backdrop-filter: blur(16px) saturate(1.3) !important;
     }
 
+    /* شیشهٔ کارت فعال: همان حالت شفاف با ته‌رنگ آبی ملایم */
     html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-card.cf-active {
+        background-color: color-mix(in srgb, var(--g-surface-solid) 34%, transparent) !important;
         background-image: linear-gradient(150deg,
-            color-mix(in srgb, var(--g-primary) 78%, transparent),
-            color-mix(in srgb, var(--g-surface-solid) 55%, transparent)) !important;
-        border-color: color-mix(in srgb, var(--g-text) 28%, transparent) !important;
-        box-shadow: 0 30px 50px -24px color-mix(in srgb, var(--g-text) 56%, transparent) !important;
+            color-mix(in srgb, var(--g-surface-solid) 50%, transparent) 0%,
+            color-mix(in srgb, var(--g-primary) 15%, transparent) 100%) !important;
+        border-color: color-mix(in srgb, var(--g-surface-solid) 68%, transparent) !important;
+        box-shadow:
+            0 26px 46px -26px color-mix(in srgb, var(--g-primary) 52%, transparent),
+            inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 78%, transparent) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(1.35) !important;
+        backdrop-filter: blur(20px) saturate(1.35) !important;
     }
 
     html[data-theme] body:not(#lu):not(#mt-theme):not(#app) .member-home .cf-icon {

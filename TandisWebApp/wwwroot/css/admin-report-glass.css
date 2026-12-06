@@ -437,11 +437,15 @@ html[data-theme] body.admin-glass-body:not(#lu):not(#mt-theme):not(#app):not(#ed
 /* ---------- کارت‌های انتخاب گزارش ---------- */
 html[data-theme] body.admin-glass-body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2) .report-card {
     padding: 22px 18px !important;
-    border: 0 !important;
-    border-radius: 22px !important;
-    background-color: var(--ag-surface) !important;
-    background-image: radial-gradient(120% 90% at 100% -10%, var(--ag-sheen), transparent 62%), linear-gradient(158deg, color-mix(in srgb, var(--g-card-solid) 97%, transparent), color-mix(in srgb, var(--g-nested-solid) 90%, transparent)) !important;
-    box-shadow: var(--ag-shadow), var(--ag-inset) !important;
+    border: 1px solid color-mix(in srgb, var(--g-primary) 30%, transparent) !important;
+    border-radius: 26px !important;
+    background-color: color-mix(in srgb, var(--g-card-solid) 78%, transparent) !important;
+    background-image: radial-gradient(120% 92% at 100% -8%, color-mix(in srgb, var(--g-surface-solid) 92%, transparent), transparent 62%), linear-gradient(150deg, color-mix(in srgb, var(--g-surface-solid) 88%, transparent) 0%, color-mix(in srgb, var(--g-primary) 24%, var(--g-surface-solid)) 100%) !important;
+    box-shadow:
+        0 24px 44px -30px color-mix(in srgb, var(--g-text) 55%, transparent),
+        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 92%, transparent) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.12);
+    backdrop-filter: blur(16px) saturate(1.12);
 }
 html[data-theme] body.admin-glass-body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2) .report-card::before { display: none; }
 html[data-theme] body.admin-glass-body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2) .report-card:hover {
@@ -452,12 +456,13 @@ html[data-theme] body.admin-glass-body:not(#lu):not(#mt-theme):not(#app):not(#ed
     width: 50px;
     height: 50px;
     margin-bottom: 14px;
-    border-radius: 15px;
+    border-radius: 16px;
     font-size: 1.45rem;
-    color: color-mix(in srgb, var(--g-surface-solid) 92%, transparent) !important;
-    background-color: var(--g-primary) !important;
-    background-image: linear-gradient(140deg, color-mix(in srgb, var(--g-primary) 92%, var(--g-surface-solid)) 0%, var(--g-primary) 58%, color-mix(in srgb, var(--g-primary) 70%, var(--g-text)) 100%) !important;
-    box-shadow: 0 14px 22px -16px color-mix(in srgb, var(--g-primary) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 45%, transparent) !important;
+    color: var(--g-primary) !important;
+    background-color: color-mix(in srgb, var(--g-primary) 14%, transparent) !important;
+    background-image: linear-gradient(150deg, color-mix(in srgb, var(--g-surface-solid) 62%, transparent), color-mix(in srgb, var(--g-primary) 28%, transparent)) !important;
+    border: 1px solid color-mix(in srgb, var(--g-primary) 34%, transparent) !important;
+    box-shadow: 0 14px 22px -16px color-mix(in srgb, var(--g-primary) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 70%, transparent) !important;
 }
 html[data-theme] body.admin-glass-body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2) .rc-desc {
     color: color-mix(in srgb, var(--g-text) 72%, transparent) !important;

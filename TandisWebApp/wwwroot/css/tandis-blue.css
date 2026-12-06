@@ -1713,3 +1713,20 @@ html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):
     color: inherit !important;
     -webkit-text-fill-color: currentColor !important;
 }
+/* ---- دسته‌بندی انتخاب‌شده: پس‌زمینهٔ آبی توپر و متن سفید (نه سفید روی سفید) ---- */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-category-list .commerce-category-button.active,
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-category-button.active {
+    background-color: var(--g-primary-action) !important;
+    background-image: none !important;
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    border-color: var(--g-primary-action) !important;
+    box-shadow: 0 8px 18px -14px color-mix(in srgb, var(--g-primary) 80%, transparent) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-category-list .commerce-category-button.active:hover,
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-category-button.active:hover {
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    border-color: var(--g-primary-action) !important;
+}
