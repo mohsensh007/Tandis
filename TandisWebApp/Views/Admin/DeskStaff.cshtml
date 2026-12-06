@@ -11,6 +11,7 @@
         gap: 12px;
         flex-wrap: wrap;
         margin-bottom: 16px;
+        min-width: 0;
     }
 
     .ds-title {
@@ -23,7 +24,9 @@
         gap: 8px;
     }
 
-    .ds-title i { color: var(--g-primary); }
+        .ds-title i {
+            color: var(--g-primary);
+        }
 
     .ds-sub {
         margin: 4px 0 0;
@@ -37,13 +40,18 @@
         grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
         gap: 14px;
         align-items: start;
+        min-width: 0;
+        max-width: 100%;
     }
 
     .ds-panel {
+        min-width: 0;
+        max-width: 100%;
         border-radius: 18px;
         border: 1px solid color-mix(in srgb, var(--g-text) 12%, transparent);
         background: var(--g-card-solid);
         padding: 12px;
+        overflow: hidden;
     }
 
     .ds-panel-title {
@@ -56,13 +64,22 @@
         gap: 6px;
     }
 
-    .ds-staff-list { display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow: auto; }
+    .ds-staff-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 520px;
+        overflow: auto;
+        min-width: 0;
+    }
 
     .ds-staff {
         display: flex;
         align-items: center;
         gap: 8px;
         width: 100%;
+        min-width: 0;
+        min-height: 44px;
         padding: 9px 11px;
         border-radius: 12px;
         border: 1px solid transparent;
@@ -74,28 +91,71 @@
         transition: background-color .15s ease, border-color .15s ease;
     }
 
-    .ds-staff:hover { background: color-mix(in srgb, var(--g-primary) 10%, transparent); }
+        .ds-staff:hover {
+            background: color-mix(in srgb, var(--g-primary) 10%, transparent);
+        }
 
-    .ds-staff.active {
-        border-color: color-mix(in srgb, var(--g-primary) 55%, transparent);
-        background: color-mix(in srgb, var(--g-primary) 14%, transparent);
+        .ds-staff.active {
+            border-color: color-mix(in srgb, var(--g-primary) 55%, transparent);
+            background: color-mix(in srgb, var(--g-primary) 14%, transparent);
+        }
+
+        .ds-staff b {
+            display: block;
+            font-weight: 800;
+            font-size: .8rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .ds-staff small {
+            display: block;
+            color: var(--g-muted);
+            font-size: .68rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+    .ds-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #16a34a;
+        flex: 0 0 auto;
     }
 
-    .ds-staff b { display: block; font-weight: 800; font-size: .8rem; }
-    .ds-staff small { display: block; color: var(--g-muted); font-size: .68rem; }
-    .ds-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; flex: 0 0 auto; }
-    .ds-dot.off { background: #9ca3af; }
+        .ds-dot.off {
+            background: #9ca3af;
+        }
+
+    /* ===== جدول عملیات: نمایش + چاپ فیش ===== */
+    .ds-ops-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 58px 58px;
+        gap: 8px;
+        padding: 0 11px 6px;
+        font-size: .66rem;
+        font-weight: 800;
+        color: var(--g-muted);
+        text-align: center;
+    }
+
+        .ds-ops-head span:first-child {
+            text-align: start;
+        }
 
     .ds-ops {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        display: flex;
+        flex-direction: column;
         gap: 8px;
     }
 
     .ds-op {
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 58px 58px;
         align-items: center;
-        justify-content: space-between;
         gap: 8px;
         padding: 9px 11px;
         border-radius: 12px;
@@ -103,58 +163,224 @@
         background: color-mix(in srgb, var(--g-text) 3%, transparent);
         color: var(--g-text);
         font-size: .78rem;
+        min-height: 46px;
+        cursor: default;
     }
 
-    .ds-op-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .ds-op-name i { color: var(--g-primary); }
-
-    .ds-switch { position: relative; width: 38px; height: 21px; flex: 0 0 38px; }
-    .ds-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-    .ds-switch span {
-        position: absolute;
-        inset: 0;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--g-text) 20%, transparent);
-        transition: background-color .16s ease;
-        pointer-events: none;
-    }
-    .ds-switch span::after {
-        content: "";
-        position: absolute;
-        top: 2px;
-        right: 2px;
-        width: 17px;
-        height: 17px;
-        border-radius: 50%;
-        background: #fff;
-        box-shadow: 0 1px 3px rgba(0,0,0,.3);
-        transition: transform .16s ease;
-    }
-    .ds-switch input:checked + span { background: #16a34a; }
-    .ds-switch input:checked + span::after { transform: translateX(-17px); }
-
-    .ds-pos-row {
+    .ds-op-name {
         display: flex;
         align-items: center;
+        gap: 6px;
+        min-width: 0;
+        font-weight: 700;
+    }
+
+        .ds-op-name span {
+            overflow-wrap: anywhere;
+        }
+
+        .ds-op-name i {
+            color: var(--g-primary);
+        }
+
+    .ds-op-cell {
+        display: flex;
+        justify-content: center;
+    }
+
+    .ds-switch {
+        position: relative;
+        width: 40px;
+        height: 22px;
+        flex: 0 0 40px;
+    }
+
+        .ds-switch input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .ds-switch span {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--g-text) 20%, transparent);
+            transition: background-color .16s ease;
+            pointer-events: none;
+        }
+
+            .ds-switch span::after {
+                content: "";
+                position: absolute;
+                top: 2px;
+                right: 2px;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: #fff;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+                transition: transform .16s ease;
+            }
+
+        .ds-switch input:checked + span {
+            background: #16a34a;
+        }
+
+            .ds-switch input:checked + span::after {
+                transform: translateX(-18px);
+            }
+
+        .ds-switch input:focus-visible + span {
+            outline: 2px solid var(--g-primary);
+            outline-offset: 2px;
+        }
+
+    /* ===== بخش POS + نشست ===== */
+    .ds-field-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
         gap: 10px;
-        flex-wrap: wrap;
         margin-top: 14px;
         padding-top: 14px;
         border-top: 1px dashed color-mix(in srgb, var(--g-text) 16%, transparent);
+        min-width: 0;
     }
 
-    .ds-pos-row label { font-size: .78rem; font-weight: 800; color: var(--g-text); }
-
-    .ds-pos-row select {
-        min-width: 210px;
-        max-width: 100%;
-        padding: 8px 10px;
-        border-radius: 10px;
-        border: 1px solid color-mix(in srgb, var(--g-text) 20%, transparent);
-        background: var(--g-card-solid);
-        color: var(--g-text);
-        font-size: .8rem;
+    .ds-field {
+        min-width: 0;
     }
+
+        .ds-field > label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .74rem;
+            font-weight: 800;
+            color: var(--g-text);
+            margin-bottom: 6px;
+        }
+
+            .ds-field > label i {
+                color: var(--g-primary);
+            }
+
+    .ds-select-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-width: 0;
+    }
+
+        .ds-select-wrap > i.ds-select-icon {
+            position: absolute;
+            inset-inline-start: 11px;
+            color: var(--g-primary);
+            font-size: .95rem;
+            pointer-events: none;
+        }
+
+        .ds-select-wrap select {
+            width: 100%;
+            min-width: 0;
+            min-height: 44px;
+            padding: 9px 38px 9px 36px;
+            border-radius: 12px;
+            border: 1px solid color-mix(in srgb, var(--g-text) 22%, transparent);
+            background-color: var(--g-card-solid);
+            color: var(--g-text);
+            font-size: .8rem;
+            font-weight: 600;
+            appearance: none;
+            -webkit-appearance: none;
+            text-overflow: ellipsis;
+            cursor: pointer;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+
+            .ds-select-wrap select:focus {
+                outline: none;
+                border-color: var(--g-primary);
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-primary) 20%, transparent);
+            }
+
+        .ds-select-wrap::after {
+            content: "";
+            position: absolute;
+            inset-inline-end: 12px;
+            width: 9px;
+            height: 9px;
+            border-right: 2px solid var(--g-primary);
+            border-bottom: 2px solid var(--g-primary);
+            transform: translateY(-2px) rotate(45deg);
+            pointer-events: none;
+        }
+
+    .ds-session-input {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+        .ds-session-input input {
+            flex: 1 1 auto;
+            min-width: 0;
+            min-height: 44px;
+            padding: 9px 12px;
+            border-radius: 12px;
+            border: 1px solid color-mix(in srgb, var(--g-text) 22%, transparent);
+            background-color: var(--g-card-solid);
+            color: var(--g-text);
+            font-size: .84rem;
+            font-weight: 800;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+            .ds-session-input input:focus {
+                outline: none;
+                border-color: var(--g-primary);
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-primary) 20%, transparent);
+            }
+
+        .ds-session-input span {
+            flex: 0 0 auto;
+            font-size: .72rem;
+            color: var(--g-muted);
+        }
+
+    .ds-helper {
+        display: block;
+        margin-top: 5px;
+        font-size: .66rem;
+        line-height: 1.7;
+        color: var(--g-muted);
+    }
+
+    .ds-helper.ds-ok {
+        color: #15803d;
+    }
+
+    .ds-helper.ds-warn {
+        color: #b45309;
+    }
+
+    .ds-msg {
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
+        .ds-msg.ok {
+            color: #15803d;
+        }
+
+        .ds-msg.err {
+            color: #b91c1c;
+        }
 
     .ds-actions {
         display: flex;
@@ -165,6 +391,7 @@
     }
 
     .ds-save {
+        min-height: 44px;
         padding: 9px 22px;
         border-radius: 12px;
         border: 0;
@@ -173,13 +400,15 @@
         font-weight: 800;
         font-size: .84rem;
         cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
     }
 
-    .ds-save:disabled { opacity: .6; cursor: wait; }
-
-    .ds-msg { font-size: .78rem; font-weight: 700; }
-    .ds-msg.ok { color: #15803d; }
-    .ds-msg.err { color: #b91c1c; }
+        .ds-save:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
 
     .ds-empty {
         padding: 22px;
@@ -190,42 +419,130 @@
         text-align: center;
     }
 
-    @@media (max-width: 767.98px) {
-        .ds-layout { grid-template-columns: 1fr; }
-        .ds-staff-list { flex-direction: row; overflow-x: auto; max-height: none; }
-        .ds-staff { min-width: 160px; }
+    @@media (max-width: 991.98px) {
+        .ds-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ds-panel {
+            padding: 10px;
+        }
+
+        .ds-staff-list {
+            flex-direction: row;
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-height: none;
+            padding-bottom: 4px;
+            scroll-snap-type: x proximity;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .ds-staff {
+            min-width: 168px;
+            max-width: 210px;
+            flex: 0 0 auto;
+            scroll-snap-align: start;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .ds-field-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ds-ops-head,
+        .ds-op {
+            grid-template-columns: minmax(0, 1fr) 50px 50px;
+            gap: 4px;
+        }
+
+        .ds-ops-head {
+            padding-inline: 10px;
+            font-size: .62rem;
+        }
+
+        .ds-op {
+            padding: 8px 10px;
+            font-size: .74rem;
+        }
+
+        .ds-switch {
+            width: 38px;
+            height: 21px;
+            flex-basis: 38px;
+        }
+
+            .ds-switch span::after {
+                width: 17px;
+                height: 17px;
+            }
+
+            .ds-switch input:checked + span::after {
+                transform: translateX(-17px);
+            }
+
+        .ds-head .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .ds-save {
+            width: 100%;
+            justify-content: center;
+        }
     }
 </style>
 
 <div class="ds-head">
     <div>
         <h5 class="ds-title"><i class="bi bi-shield-lock-fill"></i> دسترسی پرسنل میز خدمات</h5>
-        <p class="ds-sub">برای هر کارشناس میز خدمات، عملیات مجاز و دستگاه POS او را مشخص کنید. تغییرات بلافاصله و پس از ورود مجدد نیز پایدار می‌ماند.</p>
+        <p class="ds-sub">برای هر کارشناس میز خدمات تعیین کنید کدام کارت‌ها نمایش داده شوند، فیش کدام بخش‌ها چاپ شود، مدت نشست عضو و دستگاه POS او چیست.</p>
     </div>
-    <a href="/Admin/PanelSettings" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> بازگشت</a>
+    <a href="/Admin/Settings" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> بازگشت</a>
 </div>
 
 <div class="ds-layout">
     <div class="ds-panel">
         <h6 class="ds-panel-title"><i class="bi bi-people-fill"></i> کارشناسان میز خدمات</h6>
-        <div class="ds-staff-list" id="dsStaffList">
+        <div class="ds-staff-list" id="dsStaffList" role="tablist" aria-label="کارشناسان میز خدمات">
             <div class="ds-empty">در حال بارگذاری…</div>
         </div>
     </div>
 
     <div class="ds-panel" id="dsEditor" style="display:none">
-        <h6 class="ds-panel-title"><i class="bi bi-sliders2"></i> دسترسی‌های <span id="dsUserLabel"></span></h6>
+        <h6 class="ds-panel-title"><i class="bi bi-sliders2"></i> تنظیمات <span id="dsUserLabel"></span></h6>
+
+        <div class="ds-ops-head">
+            <span>کارت / عملیات</span>
+            <span>نمایش</span>
+            <span>چاپ فیش</span>
+        </div>
         <div class="ds-ops" id="dsOps"></div>
 
-        <div class="ds-pos-row">
-            <label for="dsPos">دستگاه POS تخصیص‌یافته</label>
-            <select id="dsPos"></select>
-            <span class="ds-msg" id="dsPosHint"></span>
+        <div class="ds-field-grid">
+            <div class="ds-field">
+                <label for="dsPos"><i class="bi bi-credit-card-2-back-fill"></i> دستگاه POS</label>
+                <div class="ds-select-wrap">
+                    <i class="bi bi-credit-card-2-front ds-select-icon" aria-hidden="true"></i>
+                    <select id="dsPos" aria-describedby="dsPosHint"></select>
+                </div>
+                <small class="ds-helper" id="dsPosHint"></small>
+            </div>
+
+            <div class="ds-field">
+                <label for="dsSession"><i class="bi bi-hourglass-split"></i> مدت نشست عضو (ثانیه)</label>
+                <div class="ds-session-input">
+                    <input type="number" id="dsSession" inputmode="numeric" min="10" max="3600" step="5" value="60" aria-describedby="dsSessionHint" />
+                    <span>ثانیه</span>
+                </div>
+                <small class="ds-helper" id="dsSessionHint">با هر عملیات تمدید می‌شود؛ بین ۱۰ تا ۳۶۰۰ ثانیه.</small>
+            </div>
         </div>
 
         <div class="ds-actions">
             <button type="button" class="ds-save" id="dsSave"><i class="bi bi-check2-circle"></i> ذخیره تغییرات</button>
-            <span class="ds-msg" id="dsMsg"></span>
+            <span class="ds-msg" id="dsMsg" aria-live="polite"></span>
         </div>
     </div>
 
@@ -236,7 +553,7 @@
     (function () {
         'use strict';
 
-        var state = { staff: [], operations: [], posDevices: [], selected: null, saving: false };
+        var state = { staff: [], operations: [], posDevices: [], limits: { min: 10, max: 3600, def: 60 }, selected: null, saving: false };
         var el = function (id) { return document.getElementById(id); };
 
         function esc(s) {
@@ -262,7 +579,8 @@
             }
             el('dsEmpty').style.display = 'none';
             box.innerHTML = state.staff.map(function (s) {
-                return '<button type="button" class="ds-staff' + (state.selected === s.userID ? ' active' : '') + '" data-id="' + s.userID + '">' +
+                return '<button type="button" role="tab" class="ds-staff' + (state.selected === s.userID ? ' active' : '') + '"' +
+                    ' aria-selected="' + (state.selected === s.userID ? 'true' : 'false') + '" data-id="' + s.userID + '">' +
                     '<span class="ds-dot' + (s.isActive ? '' : ' off') + '"></span>' +
                     '<span style="min-width:0"><b>' + esc(s.fullName) + '</b><small>' + esc(s.userName) + '</small></span>' +
                     '</button>';
@@ -288,21 +606,33 @@
             el('dsUserLabel').textContent = s.fullName + ' (' + s.userName + ')';
 
             var allowed = s.allowedOps || [];
+            var cards = s.deskCards || allowed;
+            var print = s.deskPrint || [];
+
             el('dsOps').innerHTML = state.operations.map(function (op) {
-                var on = allowed.indexOf(op.key) >= 0;
-                return '<label class="ds-op">' +
-                    '<span class="ds-op-name"><i class="bi bi-' + esc(op.icon) + '"></i>' + esc(op.title) + '</span>' +
-                    '<span class="ds-switch"><input type="checkbox" data-op="' + esc(op.key) + '"' + (on ? ' checked' : '') + ' /><span></span></span>' +
-                    '</label>';
+                var canShow = allowed.indexOf(op.key) >= 0;
+                var inCards = cards.indexOf(op.key) >= 0;
+                var inPrint = print.indexOf(op.key) >= 0;
+                return '<div class="ds-op">' +
+                    '<span class="ds-op-name"><i class="bi bi-' + esc(op.icon) + '"></i><span>' + esc(op.title) + '</span></span>' +
+                    '<span class="ds-op-cell"><span class="ds-switch"><input type="checkbox" data-op="' + esc(op.key) + '" data-kind="card"' + (inCards && canShow ? ' checked' : '') + ' aria-label="نمایش ' + esc(op.title) + '" /><span></span></span></span>' +
+                    '<span class="ds-op-cell"><span class="ds-switch"><input type="checkbox" data-op="' + esc(op.key) + '" data-kind="print"' + (inPrint ? ' checked' : '') + ' aria-label="چاپ فیش ' + esc(op.title) + '" /><span></span></span></span>' +
+                    '</div>';
             }).join('');
 
             var posSel = el('dsPos');
-            posSel.innerHTML = '<option value="">— بدون تخصیص —</option>' + state.posDevices.map(function (p) {
+            posSel.innerHTML = '<option value="">بدون تخصیص</option>' + state.posDevices.map(function (p) {
                 return '<option value="' + p.posID + '">' + esc(p.posName) +
                     (p.posIPaddrss ? ' (' + esc(p.posIPaddrss) + ')' : '') + '</option>';
             }).join('');
             posSel.value = s.posId == null ? '' : String(s.posId);
             updatePosHint();
+
+            var secInput = el('dsSession');
+            secInput.min = state.limits.min;
+            secInput.max = state.limits.max;
+            secInput.value = s.sessionSeconds || state.limits.def;
+            el('dsSessionHint').textContent = 'با هر عملیات تمدید می‌شود؛ بین ' + state.limits.min + ' تا ' + state.limits.max + ' ثانیه.';
 
             el('dsMsg').textContent = '';
             el('dsMsg').className = 'ds-msg';
@@ -312,7 +642,7 @@
             var hint = el('dsPosHint');
             var v = el('dsPos').value;
             hint.textContent = v ? 'پرداخت‌های این کارشناس فقط روی این دستگاه انجام می‌شود.' : 'بدون POS: پرداخت کارت‌خوان برای این کارشناس مسدود است.';
-            hint.className = 'ds-msg' + (v ? ' ok' : ' err');
+            hint.className = 'ds-helper' + (v ? ' ds-ok' : ' ds-warn');
         }
 
         el('dsPos').addEventListener('change', updatePosHint);
@@ -324,6 +654,13 @@
                     state.staff = res.staff || [];
                     state.operations = res.operations || [];
                     state.posDevices = res.posDevices || [];
+                    if (res.sessionSeconds) {
+                        state.limits = {
+                            min: res.sessionSeconds.min || 10,
+                            max: res.sessionSeconds.max || 3600,
+                            def: res.sessionSeconds['default'] || 60
+                        };
+                    }
                     if (!state.selected && state.staff.length) state.selected = state.staff[0].userID;
                     renderStaff();
                     renderEditor();
@@ -338,25 +675,52 @@
             if (!s || state.saving) return;
 
             var allowed = [];
+            var cards = [];
+            var print = [];
             el('dsOps').querySelectorAll('input[data-op]').forEach(function (i) {
-                if (i.checked) allowed.push(i.dataset.op);
+                var key = i.dataset.op;
+                if (i.dataset.kind === 'card') {
+                    if (i.checked) { cards.push(key); allowed.push(key); }
+                } else if (i.checked) {
+                    print.push(key);
+                }
             });
+
             var posVal = el('dsPos').value;
             var posId = posVal === '' ? null : Number(posVal);
 
+            var msg = el('dsMsg');
+            var secInput = el('dsSession');
+            var seconds = parseInt(secInput.value, 10);
+            if (!isFinite(seconds) || seconds < state.limits.min || seconds > state.limits.max) {
+                msg.textContent = 'مدت نشست باید بین ' + state.limits.min + ' تا ' + state.limits.max + ' ثانیه باشد';
+                msg.className = 'ds-msg err';
+                secInput.focus();
+                return;
+            }
+
             state.saving = true;
             this.disabled = true;
-            var msg = el('dsMsg');
             msg.textContent = 'در حال ذخیره…';
             msg.className = 'ds-msg';
 
             getJSON('/api/Admin/DeskStaff/Save', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                body: JSON.stringify({ userId: s.userID, allowedOps: allowed, posId: posId })
+                body: JSON.stringify({
+                    userId: s.userID,
+                    allowedOps: allowed,
+                    deskCards: cards,
+                    deskPrint: print,
+                    sessionSeconds: seconds,
+                    posId: posId
+                })
             }).then(function (res) {
                 if (!res.success) throw new Error(res.message || 'ذخیره ناموفق بود');
                 s.allowedOps = allowed;
+                s.deskCards = cards;
+                s.deskPrint = print;
+                s.sessionSeconds = seconds;
                 s.posId = posId;
                 s.isDefault = false;
                 msg.textContent = res.message || 'ذخیره شد';

@@ -203,10 +203,10 @@
     </div>
 </div>
 
-<!-- ===== کارت نتایج محاسبات ===== -->
+<!-- ===== کارت اندازه‌گیری (محاسبات موقتاً غیرفعال) ===== -->
 <div class="ba-card">
     <div class="ba-card-title">
-        <i class="bi bi-graph-up-arrow"></i> نتایج محاسبات
+        <i class="bi bi-graph-up-arrow"></i> اندازه‌گیری‌های من
         <span class="ba-card-hint" id="baUpdatedHint"></span>
     </div>
 
@@ -238,9 +238,11 @@
 
     <div id="baNoData" class="ba-empty" style="display:none;">
         <i class="bi bi-clipboard2-data"></i>
-        برای محاسبه شاخص‌ها، ابتدا «قد» را در اطلاعات پایه و سپس «وزن» را در اندازه‌گیری ثبت کنید.
+        برای ثبت اندازه‌گیری، ابتدا «قد» را در اطلاعات پایه و سپس «وزن» را در اندازه‌گیری وارد کنید.
     </div>
 
+    @* ✅ محاسبات BMI / کالری / درصد چربی موقتاً غیرفعال است؛ فقط اندازه‌گیری‌ها نمایش داده می‌شود.
+       برای فعال‌سازی، این بلوک و «baAdviceNote» را از کامنت خارج کنید.
     <div class="ba-metrics" id="baMetrics" style="display:none;" aria-label="نتایج محاسبات">
         <div class="ba-metric ba-highlight" id="mBmi" data-help-key="bmi">
             <button type="button" class="ba-help-btn" aria-haspopup="dialog" aria-controls="baMetricHelpModal" aria-label="توضیح شاخص توده بدنی" title="توضیح شاخص توده بدنی"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></button>
@@ -339,6 +341,7 @@
         <i class="bi bi-lightbulb-fill"></i>
         <span id="baAdviceText"></span>
     </div>
+    *@
 </div>
 
 <!-- ===== توضیح اختصاصی هر کارت محاسبات ===== -->

@@ -7,7 +7,7 @@ namespace TandisWebApp.Helpers
     /// </summary>
     public static class AppFeatures
     {
-        /// <summary>بخش «تحلیل بدن» پنل عضو — موقتاً غیرفعال</summary>
-        public const bool BodyAnalysisEnabled = false;
+        /// <summary>بخش «تحلیل بدن» پنل عضو — فعال است؛ فقط کارت‌های محاسبه (BMI و درصد چربی) در ویو کامنت شده‌اند</summary>
+        public const bool BodyAnalysisEnabled = true;
     }
 }

@@ -54,7 +54,7 @@ namespace TandisWebApp.Controllers
             ViewData["ClubName"] = await _helper.GetClubNameAsync();
 
             var perm = await _perms.GetAsync(DeskUserID);
-            var cards = _panel.Get().DeskCards.Where(k => perm.AllowedOps.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
+            var cards = perm.DeskCards.Where(k => perm.AllowedOps.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
             ViewData["DeskCards"] = cards;
             ViewData["AllowedOps"] = perm.AllowedOps;
             ViewData["DeskPosId"] = perm.PosID;
@@ -69,17 +69,17 @@ namespace TandisWebApp.Controllers
         [Route("api/Desk/Panel")]
         public async Task<IActionResult> Panel()
         {
-            var s = _panel.Get();
             var perm = await _perms.GetAsync(DeskUserID);
-            var cards = s.DeskCards.Where(k => perm.AllowedOps.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
+            var cards = perm.DeskCards.Where(k => perm.AllowedOps.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
             return Ok(new
             {
                 success = true,
                 data = new
                 {
                     cards,
-                    print = s.DeskPrint,
+                    print = perm.DeskPrint,
                     allowedOps = perm.AllowedOps,
+                    seconds = perm.SessionSeconds,
                     posId = perm.PosID,
                     posAssigned = perm.PosID != null
                 }
@@ -109,22 +109,27 @@ namespace TandisWebApp.Controllers
             return null;
         }
 
-        /// <summary>مدت نشست موقت (تنظیمات پنل — فقط میز خدمات)</summary>
-        private int SessionSeconds => Math.Max(10, _panel.Get().UserSessionSeconds);
+        /// <summary>مدت نشست موقت — تنظیم اختصاصی همین کارشناس میز خدمات</summary>
+        private async Task<int> SessionSecondsAsync()
+        {
+            var perm = await _perms.GetAsync(DeskUserID);
+            return Math.Max(PanelSettingsService.MinUserSessionSeconds, perm.SessionSeconds);
+        }
 
         /// <summary>خروجی وضعیت نشست موقت عضو برای UI</summary>
-        private object? SessionPayload()
+        private async Task<object?> SessionPayloadAsync()
         {
             var s = _session.Get(DeskUserID);
             if (s == null) return null;
-            _session.Touch(DeskUserID, SessionSeconds);
+            var seconds = await SessionSecondsAsync();
+            _session.Touch(DeskUserID, seconds);
             return new
             {
                 memberID = s.MemberID,
                 fullName = s.FullName,
                 nationalCode = s.NationalCode,
                 remaining = _session.RemainingSeconds(DeskUserID),
-                seconds = SessionSeconds
+                seconds
             };
         }
 
@@ -140,7 +145,7 @@ namespace TandisWebApp.Controllers
                 if (r.ok && r.data != null)
                 {
                     var photo = await _desk.GetMemberImageAsync(r.data.MemberID);
-                    _session.Open(DeskUserID, r.data.MemberID, r.data.NationalCode, r.data.FullName, SessionSeconds, photo);
+                    _session.Open(DeskUserID, r.data.MemberID, r.data.NationalCode, r.data.FullName, await SessionSecondsAsync(), photo);
                 }
                 return r;
             }
@@ -152,7 +157,7 @@ namespace TandisWebApp.Controllers
                 var r = await _desk.FindMemberAsync(s.NationalCode, null, false);
                 if (r.ok && r.data != null)
                 {
-                    _session.Touch(DeskUserID, SessionSeconds);
+                    _session.Touch(DeskUserID, await SessionSecondsAsync());
                     return r;
                 }
             }
@@ -233,14 +238,14 @@ namespace TandisWebApp.Controllers
                     shopCredit = data.ShopCredit,
                     serviceCredit = data.ServiceCredit
                 },
-                session = SessionPayload()
+                session = await SessionPayloadAsync()
             });
         }
 
         /// <summary>وضعیت نشست موقت عضو (فقط خواندن — تمدید با هر عملیات انجام می‌شود)</summary>
         [HttpPost]
         [Route("api/Desk/MemberSession")]
-        public IActionResult MemberSession()
+        public async Task<IActionResult> MemberSession()
         {
             var s = _session.Get(DeskUserID);
             if (s == null)
@@ -256,7 +261,7 @@ namespace TandisWebApp.Controllers
                     fullName = s.FullName,
                     nationalCode = s.NationalCode,
                     remaining = _session.RemainingSeconds(DeskUserID),
-                    seconds = SessionSeconds
+                    seconds = await SessionSecondsAsync()
                 }
             });
         }
@@ -264,10 +269,11 @@ namespace TandisWebApp.Controllers
         /// <summary>تمدید نشست با هر کلیک/لمس/اسکرول کارشناس روی صفحه</summary>
         [HttpPost]
         [Route("api/Desk/MemberSession/Touch")]
-        public IActionResult TouchMemberSession()
+        public async Task<IActionResult> TouchMemberSession()
         {
             Response.Headers["Cache-Control"] = "no-store";
-            var s = _session.Touch(DeskUserID, SessionSeconds);
+            var seconds = await SessionSecondsAsync();
+            var s = _session.Touch(DeskUserID, seconds);
             if (s == null)
                 return Ok(new { success = true, active = false });
 
@@ -276,7 +282,7 @@ namespace TandisWebApp.Controllers
                 success = true,
                 active = true,
                 remaining = _session.RemainingSeconds(DeskUserID),
-                seconds = SessionSeconds
+                seconds
             });
         }
 

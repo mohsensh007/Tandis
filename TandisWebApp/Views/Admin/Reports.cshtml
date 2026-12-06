@@ -12,7 +12,6 @@
 <!-- نمای سریع موبایل: یک کارت در هر لحظه + ورق‌زدن و نمایش همه -->
 <div id="adminReportCarousel" class="admin-report-carousel" role="region" aria-label="گزارش‌های مدیریتی سریع">
     <div class="admin-report-stage" id="adminReportStage"></div>
-    <div id="adminReportLabel" class="admin-report-label" aria-live="polite"></div>
     <div id="adminReportDots" class="admin-report-dots" aria-label="انتخاب گزارش"></div>
 </div>
 <div class="admin-report-all-trigger">
@@ -244,8 +243,12 @@
         background: linear-gradient(160deg, color-mix(in srgb, var(--g-nested-solid) 10%, transparent), color-mix(in srgb, var(--g-text) 4%, transparent));
         border: 1px solid color-mix(in srgb, var(--g-text) 14%, transparent);
         border-radius: 20px;
-        padding: 22px 18px;
+        padding: 28px 20px;
+        min-height: 188px;
         overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
         transition: transform .25s, border-color .25s;
         color: var(--g-text);
     }
@@ -332,8 +335,8 @@
         }
 
         .report-card {
-            min-height: 156px;
-            padding: 20px 16px;
+            min-height: 190px;
+            padding: 24px 18px;
         }
     }
 </style>

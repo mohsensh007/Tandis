@@ -3,14 +3,13 @@
 
     var sourceGrid = document.getElementById('adminReportGrid');
     var stage = document.getElementById('adminReportStage');
-    var label = document.getElementById('adminReportLabel');
     var dots = document.getElementById('adminReportDots');
     var allGrid = document.getElementById('adminReportAllGrid');
     var overlay = document.getElementById('adminReportAllOverlay');
     var showAll = document.getElementById('btnShowAllAdminReports');
     var closeAll = document.getElementById('btnCloseAllAdminReports');
 
-    if (!sourceGrid || !stage || !label || !dots || !allGrid || !overlay || !showAll || !closeAll) return;
+    if (!sourceGrid || !stage || !dots || !allGrid || !overlay || !showAll || !closeAll) return;
 
     var links = Array.prototype.slice.call(sourceGrid.querySelectorAll('.admin-report-link'));
     if (!links.length) return;
@@ -95,7 +94,6 @@
             dot.classList.toggle('is-active', i === current);
             dot.setAttribute('aria-pressed', i === current ? 'true' : 'false');
         });
-        label.textContent = items[current].title;
     }
 
     function next() { goTo(current + 1); }

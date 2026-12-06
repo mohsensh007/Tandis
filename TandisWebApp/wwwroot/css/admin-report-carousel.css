@@ -16,7 +16,7 @@
 
     .admin-report-stage {
         position: relative;
-        height: 200px;
+        height: 268px;
         perspective: 900px;
         overflow: hidden;
         touch-action: pan-y;
@@ -30,7 +30,7 @@
     }
 
     .admin-report-slide {
-        --report-card-size: min(150px, 44vw);
+        --report-card-size: min(204px, 58vw);
         position: absolute;
         left: 50%;
         top: 50%;
@@ -71,20 +71,15 @@
     }
 
     .admin-report-title {
-        max-width: calc(100% - 16px);
-        font-size: clamp(.78rem, 3.2vw, .95rem);
-        font-weight: 700;
-        text-align: center;
-        line-height: 1.45;
-    }
-
-    .admin-report-label {
-        min-height: 1.6em;
-        margin-top: 8px;
-        color: var(--g-text);
-        font-size: .88rem;
+        max-width: calc(100% - 14px);
+        font-size: clamp(.9rem, 3.8vw, 1.08rem);
         font-weight: 800;
         text-align: center;
+        line-height: 1.5;
+    }
+
+    .admin-report-icon {
+        font-size: clamp(2.3rem, 10vw, 3rem);
     }
 
     .admin-report-dots {

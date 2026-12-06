@@ -22,6 +22,17 @@ namespace TandisWebApp.Models
         [MaxLength(500)]
         public string? AllowedOps { get; set; }
 
+        /// <summary>کارت‌هایی که در پنل همین کاربر نمایش داده می‌شوند (null = پیش‌فرض عمومی)</summary>
+        [MaxLength(500)]
+        public string? DeskCards { get; set; }
+
+        /// <summary>بخش‌هایی که فیش آن‌ها برای همین کاربر چاپ می‌شود (null = پیش‌فرض عمومی)</summary>
+        [MaxLength(500)]
+        public string? DeskPrint { get; set; }
+
+        /// <summary>مدت نشست عضو برای همین کاربر (ثانیه) — null = پیش‌فرض عمومی</summary>
+        public int? SessionSeconds { get; set; }
+
         [MaxLength(20)]
         public string? UpdateDate { get; set; }
     }

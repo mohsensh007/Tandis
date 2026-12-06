@@ -54,8 +54,9 @@
         .dk-btn {
             width: 100%; padding: 13px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--g-text) 35%, transparent);
             font-size: .9rem; font-weight: 800; color: var(--g-text);
-            background: linear-gradient(135deg, var(--g-primary) 0%, var(--g-primary) 55%, var(--g-surface-solid) 100%);
-            box-shadow: 0 12px 26px color-mix(in srgb, var(--g-surface-solid) 32%, transparent), inset 0 1px 0 color-mix(in srgb, var(--g-text) 40%, transparent);
+            /* بدون نوار سفید: گرادیان فقط بین دو آبی */
+            background: linear-gradient(135deg, var(--g-primary) 0%, var(--g-primary) 100%);
+            box-shadow: 0 12px 26px color-mix(in srgb, var(--g-primary) 32%, transparent);
         }
         .dk-btn.ghost { background: color-mix(in srgb, var(--g-nested-solid) 12%, transparent); box-shadow: none; }
         .dk-btn:disabled { opacity: .55; }
@@ -732,11 +733,11 @@
             font-weight: 800;
             color: var(--g-text) !important;
             border: 1px solid color-mix(in srgb, var(--g-primary) 46%, transparent) !important;
-            background-color: color-mix(in srgb, var(--g-primary) 34%, transparent) !important;
-            background-image: linear-gradient(152deg, color-mix(in srgb, var(--g-surface-solid) 50%, transparent), color-mix(in srgb, var(--g-primary) 44%, transparent)) !important;
+            background-color: var(--g-primary) !important;
+            /* گرادیان یکدست آبی — بدون رأس سفید/روشن در بالا */
+            background-image: linear-gradient(152deg, color-mix(in srgb, var(--g-primary) 90%, var(--g-surface-solid)), var(--g-primary)) !important;
             box-shadow:
                 0 16px 28px -18px color-mix(in srgb, var(--g-primary) 70%, transparent),
-                inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 86%, transparent),
                 inset 0 -12px 20px -16px color-mix(in srgb, var(--g-primary) 80%, transparent) !important;
             transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, filter .16s ease;
         }
@@ -745,8 +746,7 @@
             transform: translateY(-2px);
             border-color: color-mix(in srgb, var(--g-primary) 62%, transparent) !important;
             box-shadow:
-                0 22px 34px -18px color-mix(in srgb, var(--g-primary) 72%, transparent),
-                inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 94%, transparent) !important;
+                0 22px 34px -18px color-mix(in srgb, var(--g-primary) 72%, transparent) !important;
         }
 
         html[data-theme] body:not(#lu):not(#mt-theme):not(#app) .dk-box .dk-btn:active:not(:disabled) {

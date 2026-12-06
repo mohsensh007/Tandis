@@ -70,13 +70,10 @@ namespace TandisWebApp.Controllers
             return View();
         }
 
+        /// <summary>صفحهٔ تنظیمات پنل حذف شده و تنظیمات به «دسترسی پرسنل میز خدمات» منتقل شده است.</summary>
         [AdminAuthorize]
         [HttpGet]
-        public IActionResult PanelSettings()
-        {
-            ViewData["Title"] = "تنظیمات پنل";
-            return View();
-        }
+        public IActionResult PanelSettings() => RedirectToAction("DeskStaff");
 
         [AdminAuthorize]
         [HttpGet]
@@ -133,6 +130,9 @@ namespace TandisWebApp.Controllers
                     s.IsActive,
                     s.ShiftID,
                     allowedOps = p.AllowedOps,
+                    deskCards = p.DeskCards,
+                    deskPrint = p.DeskPrint,
+                    sessionSeconds = p.SessionSeconds,
                     posId = p.PosID,
                     isDefault = p.IsDefault
                 });
@@ -143,7 +143,13 @@ namespace TandisWebApp.Controllers
                 success = true,
                 staff = rows,
                 operations = PanelSettingsService.Items.Select(i => new { i.Key, i.Title, i.Icon }),
-                posDevices = await _deskPerms.GetPosDevicesAsync()
+                posDevices = await _deskPerms.GetPosDevicesAsync(),
+                sessionSeconds = new
+                {
+                    min = PanelSettingsService.MinUserSessionSeconds,
+                    max = PanelSettingsService.MaxUserSessionSeconds,
+                    @default = _panel.Get().UserSessionSeconds
+                }
             });
         }
 
@@ -151,6 +157,9 @@ namespace TandisWebApp.Controllers
         {
             public short UserID { get; set; }
             public List<string>? AllowedOps { get; set; }
+            public List<string>? DeskCards { get; set; }
+            public List<string>? DeskPrint { get; set; }
+            public int? SessionSeconds { get; set; }
             public byte? PosID { get; set; }
         }
 
@@ -162,7 +171,8 @@ namespace TandisWebApp.Controllers
             if (req == null || req.UserID <= 0)
                 return Ok(new { success = false, message = "درخواست نامعتبر است" });
 
-            var (ok, msg) = await _deskPerms.SaveAsync(req.UserID, req.AllowedOps, req.PosID);
+            var (ok, msg) = await _deskPerms.SaveAsync(req.UserID, req.AllowedOps, req.PosID,
+                req.DeskCards ?? req.AllowedOps, req.DeskPrint, req.SessionSeconds);
             return Ok(new { success = ok, message = msg });
         }
 

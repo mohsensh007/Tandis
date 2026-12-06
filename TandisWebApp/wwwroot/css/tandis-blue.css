@@ -1397,7 +1397,7 @@ html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):
     .chart-card, .chart-box, .ath-card, .ath-stat, .ba-card, .ba-chart-box, .ba-metric, .ba-latest-item,
     .msg-card, .msg-body-box, .note-box, .pe-card, .pe-item-card, .rep-card, .trf-card, .stu-panel,
     .nav-card, .day-select-box, .empty-state, .att-cal-panel, .att-stats, .session-stats, .ath-stats,
-    .cf-card, .cf-stage, .report-card, .admin-report-slide, .admin-report-item, .rgh-stat,
+    .cf-card, .report-card, .admin-report-slide, .admin-report-item, .rgh-stat,
     .mpl-card, .mpl-stat, .pg-card, .member-reports-card, .member-report-state, .sum-ring-wrap,
     .mp-info, .mp-day, .mp-empty, .mp-entry, .home-profile-card, .profile-card,
     .admin-setting-card, .ch-main-card, .ch-share-card, .ch-side-card,
@@ -1422,7 +1422,7 @@ html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):
     .chart-card, .chart-box, .ath-card, .ath-stat, .ba-card, .ba-chart-box, .ba-metric, .ba-latest-item,
     .msg-card, .msg-body-box, .note-box, .pe-card, .pe-item-card, .rep-card, .trf-card, .stu-panel,
     .nav-card, .day-select-box, .empty-state, .att-cal-panel, .att-stats, .session-stats, .ath-stats,
-    .cf-card, .cf-stage, .report-card, .admin-report-slide, .admin-report-item, .rgh-stat,
+    .cf-card, .report-card, .admin-report-slide, .admin-report-item, .rgh-stat,
     .mpl-card, .mpl-stat, .pg-card, .member-reports-card, .member-report-state, .sum-ring-wrap,
     .mp-info, .mp-day, .mp-empty, .mp-entry, .home-profile-card, .profile-card,
     .admin-setting-card, .ch-main-card, .ch-share-card, .ch-side-card,
@@ -1439,7 +1439,7 @@ html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):
     .chart-card, .chart-box, .ath-card, .ath-stat, .ba-card, .ba-chart-box, .ba-metric, .ba-latest-item,
     .msg-card, .msg-body-box, .note-box, .pe-card, .pe-item-card, .rep-card, .trf-card, .stu-panel,
     .nav-card, .day-select-box, .empty-state, .att-cal-panel, .att-stats, .session-stats, .ath-stats,
-    .cf-card, .cf-stage, .report-card, .admin-report-slide, .admin-report-item, .rgh-stat,
+    .cf-card, .report-card, .admin-report-slide, .admin-report-item, .rgh-stat,
     .mpl-card, .mpl-stat, .pg-card, .member-reports-card, .member-report-state, .sum-ring-wrap,
     .mp-info, .mp-day, .mp-empty, .mp-entry, .home-profile-card, .profile-card,
     .admin-setting-card, .ch-main-card, .ch-share-card, .ch-side-card,
@@ -1661,4 +1661,55 @@ html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):
     background-color: transparent !important;
     background-image: none !important;
     box-shadow: none !important;
+}
+
+/* ------------------------------------------------------------------ 18. FILLED BUTTONS
+   نوار سفید یک‌پیکسلی بالای دکمه‌های پر (inset highlight) روی آبی تیره دیده می‌شد و
+   لبهٔ بالای دکمه را «بریده/سفید» نشان می‌داد. روی سطوح رنگی هیچ هایلایت سفیدی
+   نمی‌گذاریم؛ فقط سایهٔ بیرونی نرم می‌ماند. */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-primary, .btn-fill, .btn-solid, .btn-purple, .btn-gradient, .btn-blue-action, .btn-purple-main,
+    .btn-grad-purple, .pe-save-btn, .pg-edit-btn, .pg-new-btn, .cm-apply, .combo-add-btn, .pe-add-btn,
+    .commerce-add, .commerce-buy, .btn-buy-basket, .dk-btn:not(.ghost), .dk-pay-btn.btn-primary,
+    .qr-btn.primary, .rp-btn.rp-active, .rep-card.open .rep-toggle, .btn-check:checked + .rep-mode,
+    .ba-btn:not(.ba-btn-ghost), .ds-save, .ss-btn, .dr-btn.primary
+) {
+    box-shadow: 0 1px 2px rgba(9, 20, 40, .16),
+                0 10px 22px -14px color-mix(in srgb, var(--g-primary) 70%, transparent) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-primary, .btn-fill, .btn-solid, .btn-blue-action, .commerce-buy, .commerce-add,
+    .dk-btn:not(.ghost), .rp-btn.rp-active, .rep-card.open .rep-toggle, .btn-check:checked + .rep-mode,
+    .ba-btn:not(.ba-btn-ghost), .ds-save
+):hover {
+    box-shadow: 0 2px 4px rgba(9, 20, 40, .18),
+                0 16px 28px -16px color-mix(in srgb, var(--g-primary) 80%, transparent) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-primary, .btn-fill, .btn-solid, .dk-btn:not(.ghost), .ds-save
+):active {
+    box-shadow: inset 0 2px 4px rgba(9, 20, 40, .22) !important;
+}
+
+/* دکمه‌های عمل با گراديان «آبی → سطح روشن» در تم روشن یک رأس سفید بالای دکمه می‌ساختند.
+   همه به یک آبی یکدست تبدیل می‌شوند تا لبهٔ بالای دکمه تمیز بماند. */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .ss-btn, .class-btn, .ba-btn:not(.ba-btn-ghost), .dk-btn:not(.ghost)
+) {
+    background-image: linear-gradient(135deg,
+        color-mix(in srgb, var(--g-primary) 88%, var(--g-surface-solid)),
+        var(--g-primary)) !important;
+    background-color: var(--g-primary) !important;
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    border: 1px solid color-mix(in srgb, var(--g-primary) 88%, var(--g-text)) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .ss-btn, .class-btn, .ba-btn:not(.ba-btn-ghost), .dk-btn:not(.ghost)
+) :is(i, span, svg) {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
 }

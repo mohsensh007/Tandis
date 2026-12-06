@@ -226,13 +226,17 @@ html[data-theme] body.admin-glass-body:not(#lu):not(#mt-theme):not(#app):not(#ed
     overflow: hidden;
     border: 0 !important;
     border-radius: 18px !important;
-    background-color: var(--ag-surface) !important;
-    background-image: linear-gradient(158deg, color-mix(in srgb, var(--g-card-solid) 97%, transparent), color-mix(in srgb, var(--g-nested-solid) 93%, transparent)) !important;
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 66%, transparent);
+    background-color: var(--g-card-solid) !important;
+    background-image: none !important;
+    /* هر رکورد گزارش باید از پس‌زمینهٔ صفحه جدا دیده شود */
+    box-shadow: 0 8px 18px -16px color-mix(in srgb, var(--g-text) 62%, transparent),
+                inset 0 0 0 1px color-mix(in srgb, var(--g-primary) 18%, transparent) !important;
     transition: box-shadow .18s ease;
 }
 html[data-theme] body.admin-glass-body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2) .rep-card.open {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-primary) 22%, transparent), inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 70%, transparent);
+    background-color: color-mix(in srgb, var(--g-primary) 5%, var(--g-card-solid)) !important;
+    box-shadow: 0 10px 22px -16px color-mix(in srgb, var(--g-text) 60%, transparent),
+                inset 0 0 0 1px color-mix(in srgb, var(--g-primary) 42%, transparent) !important;
 }
 html[data-theme] body.admin-glass-body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2) .rep-head {
     display: flex;

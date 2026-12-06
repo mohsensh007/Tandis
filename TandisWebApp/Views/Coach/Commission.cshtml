@@ -395,11 +395,17 @@
 
     /* ===== کارت بازشو (مثل گزارش تردد) ===== */
     .cmr-card {
-        background: color-mix(in srgb, var(--g-nested-solid) 6%, transparent);
-        border: 1px solid color-mix(in srgb, var(--g-text) 10%, transparent);
+        /* رکورد گزارش باید از بدنهٔ باکس جدا دیده شود، نه هم‌رنگ آن */
+        background: var(--g-card-solid);
+        border: 1px solid color-mix(in srgb, var(--g-primary) 20%, transparent);
         border-radius: 14px;
         margin-bottom: 10px;
         overflow: hidden;
+        box-shadow: 0 8px 18px -16px color-mix(in srgb, var(--g-text) 65%, transparent);
+    }
+
+    .cmr-card.open {
+        border-color: color-mix(in srgb, var(--g-primary) 52%, transparent);
     }
 
     .cmr-head {
