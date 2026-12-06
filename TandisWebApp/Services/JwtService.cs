@@ -23,7 +23,7 @@ namespace TandisWebApp.Services
         }
 
         /// <summary>ساخت توکن JWT برای یک عضو</summary>
-        public string GenerateToken(int memberID, string fullName, string? mobile, short? shiftID,int roleID =1)
+        public string GenerateToken(int memberID, string fullName, string? mobile, short? shiftID, int roleID = 1, int? lifetimeSeconds = null)
         {
             var jwtSettings = _config.GetSection("JwtSettings");
             var secretKey = ResolveSecretKey();
@@ -46,11 +46,15 @@ namespace TandisWebApp.Services
             if (!string.IsNullOrEmpty(mobile))
                 claims.Add(new Claim(ClaimTypes.MobilePhone, mobile));
 
+            var expiresAt = lifetimeSeconds.HasValue && lifetimeSeconds.Value > 0
+                ? DateTime.UtcNow.AddSeconds(lifetimeSeconds.Value)
+                : DateTime.UtcNow.AddMinutes(expiryMin);
+
             var token = new JwtSecurityToken(
                 issuer: issuer,
                 audience: audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(expiryMin),
+                expires: expiresAt,
                 signingCredentials: creds
             );
 

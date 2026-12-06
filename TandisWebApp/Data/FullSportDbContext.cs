@@ -70,6 +70,9 @@ namespace TandisWebApp.Data
         public DbSet<Kiosk_ChangePassLog> Kiosk_ChangePassLogs { get; set; } = null!;
         public DbSet<DiscountCardType> DiscountCardTypes { get; set; } = null!;
         public DbSet<Sec_User> Sec_Users { get; set; }
+
+        /// <summary>دسترسی‌های هر کاربر میز خدمات + دستگاه POS (جدول در اولین استفاده ساخته می‌شود)</summary>
+        public DbSet<Sec_DeskSetting> Sec_DeskSettings { get; set; }
         public DbSet<Sec_BiometricCredential> Sec_BiometricCredentials { get; set; } = null!;
 
         // ==================== Cmb - کمبوباکس‌های تاریخ ====================

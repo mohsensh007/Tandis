@@ -898,12 +898,22 @@ namespace TandisWebApp.Services
                     t.EntryDate,
                     t.EntryDateTime,
                     t.IsGuest,
+                    RoleID = m != null ? m.RoleID : (int?)null,
                     FullName = p != null ? p.FullName : "",
                     SportName = ms != null && ms.Gen_SportSanse != null
                                 ? (ms.Gen_SportSanse.Gen_Sport_Category != null ? ms.Gen_SportSanse.Gen_Sport_Category.SportName + " " : "") + (ms.Gen_SportSanse.SanseName ?? "")
                                 : ""
                 })
                 .ToListAsync();
+
+            // ✅ هر نفر فقط یک بار: اگر چند رکورد باز برای یک عضو ثبت شده باشد،
+            // فقط جدیدترین ورود او نمایش داده می‌شود (مهمان‌ها با شناسهٔ تردد یکتا هستند)
+            raw = raw
+                .GroupBy(x => x.MemberID.HasValue && x.MemberID.Value > 0 ? "m" + x.MemberID.Value : "t" + x.TrafficID)
+                .Select(g => g.OrderByDescending(x => x.EntryDateTime ?? DateTime.MinValue)
+                              .ThenByDescending(x => x.TrafficID)
+                              .First())
+                .ToList();
 
             var rows = raw.Select(x =>
             {
@@ -934,6 +944,9 @@ namespace TandisWebApp.Services
                     EntryTime = (x.EntryTime ?? "").Trim(),
                     SportName = string.IsNullOrEmpty(x.SportName) ? "-" : x.SportName,
                     IsGuest = x.MemberID == null || x.IsGuest == true,
+                    RoleID = x.RoleID,
+                    RoleCategory = x.RoleID == 2 ? "coach" : (x.RoleID.HasValue && x.RoleID.Value >= 3 ? "staff" : "athlete"),
+                    RoleLabel = x.RoleID == 2 ? "مربی" : (x.RoleID.HasValue && x.RoleID.Value >= 3 ? "پرسنل" : "ورزشکار"),
                     DurationMinutes = durationMinutes
                 };
             }).ToList();

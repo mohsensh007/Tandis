@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using System.Security.Claims;
 using TandisWebApp.Attributes;
+using TandisWebApp.Helpers;
 using TandisWebApp.DTOs;
 using TandisWebApp.Services;
 
@@ -25,6 +27,21 @@ namespace TandisWebApp.Controllers
         }
 
         private int MemberID => int.Parse(User.FindFirstValue("MemberID") ?? "0");
+
+        /// <summary>
+        /// غیرفعال‌سازی موقت کل بخش «تحلیل بدن» (صفحه + همهٔ APIها).
+        /// برای فعال‌سازی مجدد فقط AppFeatures.BodyAnalysisEnabled را true کنید.
+        /// </summary>
+        public override void OnActionExecuting(ActionExecutingContext context)
+        {
+            if (!AppFeatures.BodyAnalysisEnabled)
+            {
+                context.Result = NotFound();
+                return;
+            }
+
+            base.OnActionExecuting(context);
+        }
 
         // ============================================================
         //  صفحه تحلیل بدن

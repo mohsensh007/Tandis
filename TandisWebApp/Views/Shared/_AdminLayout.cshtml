@@ -1,4 +1,4 @@
-@inject TandisWebApp.Services.ProfileService ProfileService
+﻿@inject TandisWebApp.Services.ProfileService ProfileService
 @{
     var clubName = "باشگاه";
     try { clubName = await ProfileService.GetClubNameAsync(); } catch { }
@@ -38,7 +38,7 @@
     <meta charset="utf-8" />
     <!-- viewport-fit=cover → فعال‌شدن env(safe-area-inset-*) برای نچ (iPhone) و نوار پایین iOS -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#DCE5F0" />
+    <meta name="theme-color" content="#EDF2F9" />
     <title>@ViewData["Title"] - پنل مدیر | تندیس</title>
     <link rel="stylesheet" href="~/css/admin-style.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
@@ -516,6 +516,8 @@
     <link rel="stylesheet" href="~/css/smooth-perf.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-glass.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-report-glass.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/tandis-blue.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/text-clarity.css" asp-append-version="true" />
 </head>
 <body class="admin-glass-body">
     <!-- ========== نوار بالا (بدون همبرگری) ========== -->

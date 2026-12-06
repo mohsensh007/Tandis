@@ -33,7 +33,8 @@ builder.Services.Configure<GzipCompressionProviderOptions>(options =>
 
 // ============================================================
 // 1) Database Context
-// ============================================================
+// ============================================================.
+
 // ✅ رشته اتصال از تنظیمات محیط خوانده می‌شود:
 //    - لوکال (Development): همان دیتابیس کاری خودت در appsettings.json
 //    - هاست (Production): appsettings.Production.json یا متغیر محیطی ConnectionStrings__FullSportDB
@@ -132,6 +133,7 @@ builder.Services.AddAuthorization();
 // ============================================================
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<MemberAuthService>();
+builder.Services.AddScoped<DeskPermissionService>();
 builder.Services.AddScoped<RegisterService>();
 builder.Services.AddScoped<TicketService>();
 builder.Services.AddScoped<ShopService>();
@@ -156,6 +158,8 @@ builder.Services.AddScoped<DeskService>();
 builder.Services.AddScoped<ReceiptPrintService>();
 // ✅ تنظیمات پنل (نمایش کارت‌های میز خدمات و بخش‌های دارای چاپ فیش) — فایل JSON
 builder.Services.AddSingleton<PanelSettingsService>();
+// ✅ نشست موقت عضو در پنل میز خدمات (در حافظه، جدا برای هر کارشناس)
+builder.Services.AddSingleton<DeskSessionService>();
 builder.Services.AddScoped<FaceDeviceService>();
 // ✅ گوشه «ورزشکاران»: ثبت ورود/خروج، دفترچه تمرین و باز کردن کمد (ارتباط با کنترلر)
 builder.Services.AddScoped<AthleteService>();

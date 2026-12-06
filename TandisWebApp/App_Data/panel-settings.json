@@ -18,5 +18,6 @@
     "shop",
     "buffet",
     "services"
-  ]
+  ],
+  "UserSessionSeconds": 60
 }

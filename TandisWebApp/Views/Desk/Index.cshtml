@@ -1,4 +1,4 @@
-@{
+﻿@{
     Layout = null;
     var deskUser = ViewData["DeskUser"]?.ToString() ?? "کاربر";
     var clubName = ViewData["ClubName"]?.ToString() ?? "باشگاه";
@@ -6,6 +6,8 @@
     var deskCards = ViewData["DeskCards"] as List<string>
                     ?? new List<string> { "charge", "ticket", "single", "register", "renew", "shop", "buffet", "services" };
     Func<string, bool> showCard = k => deskCards.Contains(k);
+    var deskPosId = (byte?)ViewData["DeskPosId"];
+    var deskPosName = ViewData["DeskPosName"]?.ToString();
 }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -13,7 +15,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#DCE5F0" />
+    <meta name="theme-color" content="#EDF2F9" />
     <title>میز خدمات | @clubName</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
@@ -57,6 +59,38 @@
         }
         .dk-btn.ghost { background: color-mix(in srgb, var(--g-nested-solid) 12%, transparent); box-shadow: none; }
         .dk-btn:disabled { opacity: .55; }
+
+        .dk-pos-warn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 12px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px solid color-mix(in srgb, #b45309 45%, transparent);
+            background: color-mix(in srgb, #f59e0b 14%, var(--g-card-solid));
+            color: var(--g-text);
+            font-size: .8rem;
+            font-weight: 700;
+            line-height: 1.7;
+        }
+
+        .dk-pos-warn i { color: #b45309; font-size: 1rem; flex: 0 0 auto; }
+
+        .dk-pos-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin: 0 0 12px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid color-mix(in srgb, var(--g-primary) 35%, transparent);
+            background: color-mix(in srgb, var(--g-primary) 9%, var(--g-card-solid));
+            color: var(--g-text);
+            font-size: .76rem;
+        }
+
+        .dk-pos-chip i { color: var(--g-primary); }
         .dk-note {
             font-size: .74rem; line-height: 1.8; color: color-mix(in srgb, var(--g-text) 75%, transparent);
             background: color-mix(in srgb, var(--g-surface-solid) 34%, transparent); border: 1px solid color-mix(in srgb, var(--g-text) 22%, transparent);
@@ -851,7 +885,94 @@
             }
         }
 
+
+        /* ============================================================
+           آیکون کارت‌ها: اندازهٔ ثابت و بزرگ‌تر، مستقل از طول عنوان
+           ============================================================ */
+        html[data-theme] body:not(#lu):not(#mt-theme):not(#app) .desk-grid .desk-card .dc-icon {
+            width: 68px !important;
+            height: 68px !important;
+            min-width: 68px;
+            min-height: 68px;
+            max-width: 68px;
+            max-height: 68px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 68px;
+        }
+
+        html[data-theme] body:not(#lu):not(#mt-theme):not(#app) .desk-grid .desk-card .dc-icon i {
+            font-size: 1.9rem !important;
+            line-height: 1;
+        }
+
+        @@media (max-width: 575.98px) {
+            html[data-theme] body:not(#lu):not(#mt-theme):not(#app) .desk-grid .desk-card .dc-icon {
+                width: 56px !important;
+                height: 56px !important;
+                min-width: 56px;
+                min-height: 56px;
+                max-width: 56px;
+                max-height: 56px;
+                flex-basis: 56px;
+            }
+
+            html[data-theme] body:not(#lu):not(#mt-theme):not(#app) .desk-grid .desk-card .dc-icon i {
+                font-size: 1.55rem !important;
+            }
+        }
+
+        /* ============================================================
+           انتخاب روش پرداخت (کارت‌خوان / کیف پول) در مودال
+           ============================================================ */
+        .dk-methods {
+            display: grid;
+            gap: 9px;
+            margin-bottom: 6px;
+        }
+
+        .dk-method {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 18px;
+            text-align: right;
+            cursor: pointer;
+            color: var(--g-text);
+            border: 1px solid color-mix(in srgb, var(--g-primary) 30%, transparent);
+            background: color-mix(in srgb, var(--g-nested-solid) 30%, transparent);
+            transition: border-color .18s ease, transform .18s ease;
+        }
+
+        .dk-method:hover,
+        .dk-method:focus-visible {
+            border-color: color-mix(in srgb, var(--g-primary) 62%, transparent);
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        .dk-method-icon {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            font-size: 1.25rem;
+            color: color-mix(in srgb, var(--g-primary) 88%, var(--g-text));
+            border: 1px solid color-mix(in srgb, var(--g-primary) 34%, transparent);
+            background: var(--g-card-solid);
+        }
+
+        .dk-method b { display: block; font-size: .9rem; font-weight: 800; }
+        .dk-method small { display: block; font-size: .72rem; opacity: .8; margin-top: 2px; }
+
     </style>
+<link rel="stylesheet" href="~/css/tandis-blue.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/text-clarity.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/desk-session.css" asp-append-version="true" />
 </head>
 <body data-bio-type="desk">
     <div class="desk-wrap">
@@ -879,6 +1000,14 @@
             </div>
         </div>
 
+        <div id="deskPosWarn" class="dk-pos-warn" style="@(deskPosId != null ? "display:none" : "")">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>دستگاه POS به حساب شما تخصیص نیافته است؛ پرداخت‌های کارت‌خوان غیرفعال است. با مدیر سیستم تماس بگیرید.</span>
+        </div>
+
+        <!-- ✅ لایهٔ نشست عضو: بین هدر و کارت‌های پنل -->
+        <div id="dkSessionHost"></div>
+
         <div class="desk-grid">
             <button type="button" class="desk-card" data-act="charge" style="@(showCard("charge") ? "" : "display:none")">
                 <span class="dc-icon"><i class="bi bi-wallet2"></i></span>
@@ -886,7 +1015,7 @@
                     <span class="dc-title">افزایش اعتبار</span>
                     
                 </span>
-                <span class="dc-go">شروع <i class="bi bi-arrow-left"></i></span>
+                
             </button>
 
             <button type="button" class="desk-card" data-act="ticket" style="@(showCard("ticket") ? "" : "display:none")">
@@ -895,7 +1024,7 @@
                     <span class="dc-title">خرید بلیت</span>
                     
                 </span>
-                <span class="dc-go">شروع <i class="bi bi-arrow-left"></i></span>
+               
             </button>
 
             <button type="button" class="desk-card" data-act="single" style="@(showCard("single") ? "" : "display:none")">
@@ -904,7 +1033,7 @@
                     <span class="dc-title">تک جلسه</span>
                     
                 </span>
-                <span class="dc-go">شروع <i class="bi bi-arrow-left"></i></span>
+                
             </button>
 
             <button type="button" class="desk-card" data-act="register" style="@(showCard("register") ? "" : "display:none")">
@@ -913,7 +1042,7 @@
                     <span class="dc-title">ثبت‌نام</span>
                     
                 </span>
-                <span class="dc-go">شروع <i class="bi bi-arrow-left"></i></span>
+               
             </button>
 
             <button type="button" class="desk-card" data-act="renew" style="@(showCard("renew") ? "" : "display:none")">
@@ -922,7 +1051,7 @@
                     <span class="dc-title">تمدید دوره</span>
                     
                 </span>
-                <span class="dc-go">شروع <i class="bi bi-arrow-left"></i></span>
+                
             </button>
 
             <button type="button" class="desk-card" data-act="shop" style="@(showCard("shop") ? "" : "display:none")">
@@ -931,7 +1060,7 @@
                     <span class="dc-title">فروشگاه</span>
                     
                 </span>
-                <span class="dc-go">شروع <i class="bi bi-arrow-left"></i></span>
+                
             </button>
 
             <button type="button" class="desk-card" data-act="buffet" style="@(showCard("buffet") ? "" : "display:none")">
@@ -940,7 +1069,7 @@
                     <span class="dc-title">بوفه</span>
                     
                 </span>
-                <span class="dc-go">شروع <i class="bi bi-arrow-left"></i></span>
+                
             </button>
 
             <button type="button" class="desk-card" data-act="services" style="@(showCard("services") ? "" : "display:none")">
@@ -949,9 +1078,10 @@
                     <span class="dc-title">خدمات</span>
                     
                 </span>
-                <span class="dc-go">شروع <i class="bi bi-arrow-left"></i></span>
+                
             </button>
         </div>
+
     </div>
 
     <div class="dk-modal" id="dkModal">
@@ -966,6 +1096,7 @@
 
     <div class="dk-toast" id="dkToast"></div>
 
+    <script src="~/js/desk-session.js" asp-append-version="true"></script>
     <script>
         (function () {
             var DESK_RETURN = '/Desk';
@@ -1018,6 +1149,15 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(data || {})
                 }).then(function (r) { return r.json(); });
+            }
+
+            // ============================================================
+            //  نشست عضو در میز خدمات — لایهٔ مشترک (desk-session.js)
+            //  تا وقتی نشست فعال است، هیچ عملیاتی کد ملی و رمز نمی‌پرسد.
+            // ============================================================
+            var deskSession = null;
+            if (window.DeskSession) {
+                window.DeskSession.onChange(function (s) { deskSession = s; });
             }
 
             function loading(text, sub) {
@@ -1141,6 +1281,11 @@
 
             function openCharge() {
                 form = { creditType: 11, creditLabel: 'ورزشی' };
+                // ✅ نشست فعال: کد ملی و رمز پرسیده نمی‌شود
+                if (deskSession && deskSession.nationalCode) {
+                    loadChargeMember(deskSession.nationalCode, '');
+                    return;
+                }
                 openModal('افزایش اعتبار', '' +
                     '<div class="dk-note">کد ملی و رمز عبور عضو را وارد کنید، سپس نوع اعتبار و مبلغ را انتخاب کنید.</div>' +
                     '<div style="margin-bottom:10px"><label>کد ملی</label>' +
@@ -1154,9 +1299,15 @@
                     var pw = document.getElementById('dkPw').value || '';
                     if (nc.length !== 10) return toast('کد ملی باید ۱۰ رقم باشد', true);
                     if (!pw) return toast('رمز عبور را وارد کنید', true);
+                    loadChargeMember(nc, pw);
+                });
+            }
+
+            function loadChargeMember(nc, pw) {
                     loading('در حال بررسی عضو...', null);
                     api('/api/Desk/FindMember', { nationalCode: nc, password: pw, requirePassword: true }).then(function (r) {
                         if (!r.success) return errorScreen(r.message);
+                        if (window.DeskSession) window.DeskSession.refresh();
                         form.nc = nc; form.pw = pw; form.name = r.data.fullName; form.before = r.data;
                         openModal('افزایش اعتبار', '' +
                             '<div class="dk-member"><div><b>' + r.data.fullName + '</b>' +
@@ -1216,7 +1367,6 @@
                                 });
                         });
                     });
-                });
             }
 
             // ============================================================
@@ -1317,35 +1467,55 @@
                     body.querySelector('.desk-list').addEventListener('click', function (e) {
                         var b = e.target.closest('.desk-item'); if (!b) return;
                         var id = Number(b.dataset.id), amt = Number(b.dataset.amt), sname = b.dataset.name || 'تک جلسه';
-                        // ✅ تک جلسهٔ مهمان: کد ملی لازم نیست — فقط نام و موبایل
-                        openModal('تک جلسهٔ مهمان', '<div class="dk-chosen"><span>مبلغ تک جلسه</span><b>' + money(amt) + ' ریال</b></div>' +
-                            '<div class="dk-note">کد ملی لازم نیست. نام و شمارهٔ موبایل مهمان را وارد کنید؛ پس از پرداخت موفق، تردد به نام «مهمان» در سوابق باشگاه ثبت می‌شود.</div>' +
-                            '<div style="margin-bottom:10px"><label>نام و نام خانوادگی مهمان</label>' +
-                            '<input class="form-control" id="dkGName" placeholder="مثلاً علی رضایی" /></div>' +
-                            '<div style="margin-bottom:14px"><label>شمارهٔ موبایل</label>' +
-                            '<input class="form-control" id="dkGMobile" inputmode="numeric" maxlength="11" placeholder="۰۹xxxxxxxxx" /></div>' +
-                            '<button type="button" class="dk-btn" id="dkPay">ارسال به کارت‌خوان</button>');
-                        document.getElementById('dkPay').addEventListener('click', function () {
-                            var gn = (document.getElementById('dkGName').value || '').trim();
-                            var gm = (document.getElementById('dkGMobile').value || '').replace(/[^0-9]/g, '');
-                            if (gn.length < 3) return toast('نام و نام خانوادگی مهمان را وارد کنید', true);
-                            if (!/^09\d{9}$/.test(gm)) return toast('شمارهٔ موبایل باید با 09 شروع و ۱۱ رقم باشد', true);
-                            startPos(
-                                function () { return api('/api/Desk/BuySingleGuest', { sportSanseID: id, guestName: gn, guestMobile: gm }); },
-                                function (txn) { return api('/api/Desk/BuySingleGuest', { sportSanseID: id, guestName: gn, guestMobile: gm, posTxnId: txn }); },
-                                function () {
-                                    return {
-                                        title: 'فیش تک جلسه',
-                                        party: gn,
-                                        partySub: 'موبایل: ' + gm,
-                                        rows: [{ name: sname, qty: 1, amount: amt }],
-                                        total: amt,
-                                        paymentMethod: amt > 0 ? 'کارتخوان' : 'رایگان',
-                                        section: 'single',
-                                        note: 'این رسید فقط برای همین جلسه معتبر است'
-                                    };
-                                });
-                        });
+                        openSinglePay(id, amt, sname);
+                    });
+                });
+            }
+
+            // ✅ تک جلسه برای عضو شناخته‌شده — در نشست فعال، رمز پرسیده نمی‌شود
+            function openSinglePay(sportSanseID, amt, sname) {
+                function pay(nc, name) {
+                    openModal('تک جلسه', '<div class="dk-chosen"><span>مبلغ تک جلسه</span><b>' + money(amt) + ' ریال</b></div>' +
+                        '<div class="dk-note">مبلغ روی کارت‌خوان ارسال می‌شود و جلسه به نام <b>' + (name || nc) + '</b> ثبت می‌شود.</div>' +
+                        '<button type="button" class="dk-btn" id="dkPay">ارسال به کارت‌خوان</button>');
+                    document.getElementById('dkPay').addEventListener('click', function () {
+                        startPos(
+                            function () { return api('/api/Desk/BuySingle', { sportSanseID: sportSanseID, nationalCode: nc }); },
+                            function (txn) { return api('/api/Desk/BuySingle', { sportSanseID: sportSanseID, nationalCode: nc, posTxnId: txn }); },
+                            function () {
+                                return {
+                                    title: 'فیش تک جلسه',
+                                    party: name || null,
+                                    rows: [{ name: sname, qty: 1, amount: amt }],
+                                    total: amt,
+                                    paymentMethod: amt > 0 ? 'کارتخوان' : 'رایگان',
+                                    section: 'single',
+                                    note: 'این رسید فقط برای همین جلسه معتبر است'
+                                };
+                            });
+                    });
+                }
+
+                if (deskSession && deskSession.nationalCode)
+                    return pay(deskSession.nationalCode, deskSession.fullName || deskSession.nationalCode);
+
+                openModal('تک جلسه', '<div class="dk-chosen"><span>مبلغ تک جلسه</span><b>' + money(amt) + ' ریال</b></div>' +
+                    '<div class="dk-note">کد ملی و رمز عضو را وارد کنید تا جلسه به نام او ثبت شود.</div>' +
+                    '<div style="margin-bottom:10px"><label>کد ملی</label>' +
+                    '<input class="form-control" id="dkSNc" inputmode="numeric" maxlength="10" dir="ltr" /></div>' +
+                    '<div style="margin-bottom:14px"><label>رمز عبور</label>' +
+                    '<input class="form-control" id="dkSPw" type="password" dir="ltr" /></div>' +
+                    '<button type="button" class="dk-btn" id="dkSGo">ادامه</button>');
+                document.getElementById('dkSGo').addEventListener('click', function () {
+                    var nc = (document.getElementById('dkSNc').value || '').replace(/\D/g, '');
+                    var pw = document.getElementById('dkSPw').value || '';
+                    if (nc.length !== 10) return toast('کد ملی باید ۱۰ رقم باشد', true);
+                    if (!pw) return toast('رمز عبور را وارد کنید', true);
+                    loading('در حال بررسی عضو...', null);
+                    api('/api/Desk/FindMember', { nationalCode: nc, password: pw, requirePassword: true }).then(function (r) {
+                        if (!r.success) return errorScreen(r.message);
+                        if (window.DeskSession) window.DeskSession.refresh();
+                        pay(nc, r.data.fullName);
                     });
                 });
             }
@@ -1355,6 +1525,11 @@
             // ============================================================
             function openRenew() {
                 form = {};
+                // ✅ نشست فعال: کد ملی و رمز پرسیده نمی‌شود
+                if (deskSession && deskSession.nationalCode) {
+                    loadRenewMember(deskSession.nationalCode, '');
+                    return;
+                }
                 openModal('ثبت‌نام و تمدید دوره', '' +
                     '<div class="dk-note">کد ملی و رمز عبور عضو را وارد کنید تا رشته‌ها و سانس‌های همان رشته نمایش داده شود.</div>' +
                     '<div style="margin-bottom:10px"><label>کد ملی</label>' +
@@ -1368,15 +1543,20 @@
                     var pw = document.getElementById('dkPw').value || '';
                     if (nc.length !== 10) return toast('کد ملی باید ۱۰ رقم باشد', true);
                     if (!pw) return toast('رمز عبور را وارد کنید', true);
+                    loadRenewMember(nc, pw);
+                });
+            }
+
+            function loadRenewMember(nc, pw) {
                     form.nc = nc; form.pw = pw;
                     loading('در حال بررسی عضو...', null);
                     api('/api/Desk/FindMember', { nationalCode: nc, password: pw, requirePassword: true }).then(function (r) {
                         if (!r.success) return errorScreen(r.message);
+                        if (window.DeskSession) window.DeskSession.refresh();
                         form.name = r.data.fullName;
                         form.credit = r.data.sportCredit;
                         loadDeskCategories();
                     });
-                });
             }
 
             function loadDeskCategories() {
@@ -1483,31 +1663,105 @@
                     return;
                 }
 
-                openModal(title, head +
-                    '<div class="dk-note">روش پرداخت را انتخاب کنید. ' + (isRenew ? 'تمدید' : 'ثبت‌نام') + ' بعد از پرداخت ثبت می‌شود.</div>' +
-                    '<button type="button" class="dk-btn" id="dkPos" style="margin-bottom:10px">پرداخت با کارت‌خوان</button>' +
-                    '<button type="button" class="dk-btn ghost" id="dkCredit">پرداخت از اعتبار ورزشی</button>');
+                function showMethodStep() {
+                    openModal(title, head +
+                        '<div class="dk-note">روش پرداخت را انتخاب کنید. ' + (isRenew ? 'تمدید' : 'ثبت‌نام') + ' بعد از پرداخت ثبت می‌شود.</div>' +
+                        '<div class="dk-methods" id="dkMethods">' +
+                        '<button type="button" class="dk-method" id="dkPos">' +
+                        '<span class="dk-method-icon"><i class="bi bi-credit-card-2-front"></i></span>' +
+                        '<span><b>پرداخت با دستگاه کارت‌خوان</b><small>مبلغ روی دستگاه POS ارسال می‌شود</small></span></button>' +
+                        '<button type="button" class="dk-method" id="dkCredit">' +
+                        '<span class="dk-method-icon"><i class="bi bi-wallet2"></i></span>' +
+                        '<span><b>پرداخت از کیف پول</b><small>کسر از اعتبار ورزشی عضو</small></span></button></div>' +
+                        '<button type="button" class="dk-btn ghost" id="dkPayCancel" style="margin-top:10px">انصراف</button>');
 
-                document.getElementById('dkPos').addEventListener('click', function () {
-                    startPos(
-                        function () { return api('/api/Desk/RegisterCourse', { nationalCode: form.nc, password: form.pw, sportSanseID: form.sanse, method: 'pos' }); },
-                        function (txn) { return api('/api/Desk/RegisterCourse', { nationalCode: form.nc, password: form.pw, sportSanseID: form.sanse, method: 'pos', posTxnId: txn }); },
-                        function (res) { return receiptOf(res, 'کارت‌خوان'); });
-                });
+                    document.getElementById('dkPayCancel').addEventListener('click', function () { closeModal(false); });
 
-                document.getElementById('dkCredit').addEventListener('click', function () {
-                    loading('در حال ثبت از اعتبار...', null);
-                    api('/api/Desk/RegisterCourse', { nationalCode: form.nc, password: form.pw, sportSanseID: form.sanse, method: 'credit' })
-                        .then(function (rr) {
-                            if (!rr.success) return errorScreen(rr.message);
-                            successScreen(rr.message, receiptOf(rr, 'اعتبار ورزشی'));
+                    // مرحلهٔ ۱ → کارت‌خوان: همان مسیر POS فعلی، بدون تغییر
+                    document.getElementById('dkPos').addEventListener('click', function () {
+                        startPos(
+                            function () { return api('/api/Desk/RegisterCourse', { nationalCode: form.nc, password: form.pw, sportSanseID: form.sanse, method: 'pos' }); },
+                            function (txn) { return api('/api/Desk/RegisterCourse', { nationalCode: form.nc, password: form.pw, sportSanseID: form.sanse, method: 'pos', posTxnId: txn }); },
+                            function (res) { return receiptOf(res, 'کارت‌خوان'); });
+                    });
+
+                    // مرحلهٔ ۱ → کیف پول: رفتن به صفحهٔ نام کاربری و رمز
+                    document.getElementById('dkCredit').addEventListener('click', showWalletStep);
+                }
+
+                function showWalletStep() {
+                    // ✅ نشست فعال: پرداخت از کیف پول بدون پرسیدن کد ملی و رمز
+                    if (deskSession && deskSession.nationalCode) {
+                        openModal(title, head +
+                            '<div class="dk-note">پرداخت از کیف پول عضو نشست فعال انجام می‌شود؛ نیازی به وارد کردن کد ملی و رمز نیست.</div>' +
+                            '<button type="button" class="dk-btn" id="dkWalletPay">پرداخت از کیف پول</button>' +
+                            '<button type="button" class="dk-btn ghost" id="dkWalletBack" style="margin-top:8px">بازگشت</button>');
+                        document.getElementById('dkWalletBack').addEventListener('click', showMethodStep);
+                        document.getElementById('dkWalletPay').addEventListener('click', function () {
+                            loading('در حال ثبت از کیف پول...', null);
+                            api('/api/Desk/RegisterCourse', { nationalCode: deskSession.nationalCode, password: '', sportSanseID: form.sanse, method: 'credit' })
+                                .then(function (rr) {
+                                    if (!rr.success) return errorScreen(rr.message);
+                                    successScreen(rr.message, receiptOf(rr, 'کیف پول'));
+                                });
                         });
-                });
+                        return;
+                    }
+
+                    openModal(title, head +
+                        '<div class="dk-note">برای پرداخت از کیف پول، نام کاربری (کد ملی) و رمز عبور عضو را وارد کنید.</div>' +
+                        '<div style="margin-bottom:10px"><label>نام کاربری (کد ملی)</label>' +
+                        '<input class="form-control" id="dkWnc" inputmode="numeric" maxlength="10" value="' + (form.walletNc || form.nc || '') + '" autocomplete="off" dir="ltr" /></div>' +
+                        '<div style="margin-bottom:14px"><label>رمز عبور</label>' +
+                        '<input class="form-control" id="dkWpw" type="password" value="' + (form.walletPw || '') + '" placeholder="رمز عضو" autocomplete="off" dir="ltr" /></div>' +
+                        '<button type="button" class="dk-btn" id="dkWalletPay">پرداخت از کیف پول</button>' +
+                        '<button type="button" class="dk-btn ghost" id="dkWalletBack" style="margin-top:8px">بازگشت</button>');
+
+                    document.getElementById('dkWalletBack').addEventListener('click', function () {
+                        // مقادیر واردشده را نگه می‌داریم تا با بازگشت دوباره از دست نروند
+                        form.walletNc = (document.getElementById('dkWnc').value || '').trim();
+                        form.walletPw = document.getElementById('dkWpw').value || '';
+                        showMethodStep();
+                    });
+
+                    document.getElementById('dkWalletPay').addEventListener('click', function () {
+                        var wnc = (document.getElementById('dkWnc').value || '').trim();
+                        var wpw = document.getElementById('dkWpw').value || '';
+                        if (wnc.length !== 10) return toast('کد ملی باید ۱۰ رقم باشد', true);
+                        if (!wpw) return toast('رمز عبور را وارد کنید', true);
+                        form.walletNc = wnc; form.walletPw = wpw;
+                        loading('در حال ثبت از کیف پول...', null);
+                        api('/api/Desk/RegisterCourse', { nationalCode: wnc, password: wpw, sportSanseID: form.sanse, method: 'credit' })
+                            .then(function (rr) {
+                                if (!rr.success) return errorScreen(rr.message);
+                                successScreen(rr.message, receiptOf(rr, 'کیف پول'));
+                            });
+                    });
+                }
+
+                showMethodStep();
             }
 
             // ============================================================
             //  کارت‌ها
             // ============================================================
+            // ✅ همگام‌سازی دوره‌ای با مجوزهای ادمین (بدون نیاز به ورود دوباره)
+            function refreshPermissions() {
+                fetch('/api/Desk/Panel', { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (!res || !res.success || !res.data) return;
+                        var cards = res.data.cards || [];
+                        document.querySelectorAll('.desk-card').forEach(function (c) {
+                            c.style.display = cards.indexOf(c.dataset.act) >= 0 ? '' : 'none';
+                        });
+                        var warn = document.getElementById('deskPosWarn');
+                        if (warn) warn.style.display = res.data.posAssigned ? 'none' : 'flex';
+                    })
+                    .catch(function () { });
+            }
+            setInterval(refreshPermissions, 20000);
+
             document.querySelectorAll('.desk-card').forEach(function (c) {
                 c.addEventListener('click', function () {
                     var act = c.dataset.act;

@@ -1,4 +1,4 @@
-@inject TandisWebApp.Services.MessageService MessageService
+﻿@inject TandisWebApp.Services.MessageService MessageService
 @inject TandisWebApp.Services.ProfileService ProfileService
 @{
     var fullName = HttpContextAccessor.HttpContext?.User?.FindFirst("FullName")?.Value ?? "کاربر";
@@ -63,7 +63,7 @@
     <meta charset="utf-8" />
     <!-- viewport-fit=cover → فعال‌شدن env(safe-area-inset-*) برای نچ (iPhone) و نوار پایین iOS -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#DCE5F0" />
+    <meta name="theme-color" content="#EDF2F9" />
     <title>@ViewData["Title"] - تندیس</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" asp-append-version="true" />
@@ -665,6 +665,8 @@
             backdrop-filter: blur(20px) saturate(1.2) !important;
         }
     </style>
+<link rel="stylesheet" href="~/css/tandis-blue.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/text-clarity.css" asp-append-version="true" />
 </head>
 <body class="admin-glass-body member-ui">
     @if (!isAuthenticated)

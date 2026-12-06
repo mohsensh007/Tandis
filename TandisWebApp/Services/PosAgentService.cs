@@ -46,12 +46,13 @@ namespace TandisWebApp.Services
         /// اطلاعات دستگاه را از جدول Gen_PosTbl می‌خواند (PosID, PosName, TerminalID, PosIPaddrss, Psp).
         /// هیچ IP هاردکدی در برنامه نیست؛ اگر ردیف یا IP خالی باشد null برمی‌گردد.
         /// </summary>
-        private async Task<Gen_PosTbl?> LoadPosAsync()
+        private async Task<Gen_PosTbl?> LoadPosAsync(byte? requestedPosId = null)
         {
             using var scope = _scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<FullSportDbContext>();
+            var posId = requestedPosId ?? ConfiguredPosId;
             return await db.Gen_PosTbls.AsNoTracking()
-                .FirstOrDefaultAsync(p => p.PosID == ConfiguredPosId);
+                .FirstOrDefaultAsync(p => p.PosID == posId);
         }
 
         /// <summary>مهلت انتظار پاسخ دستگاه (ثانیه) - باید از TTL تراکنش کمتر باشد</summary>
@@ -188,7 +189,8 @@ namespace TandisWebApp.Services
             Gen_PosTbl? pos;
             try
             {
-                pos = await LoadPosAsync();
+                // ✅ هر تراکنش با دستگاه خودش پردازش می‌شود (تخصیص POS هر کارشناس میز)
+                pos = await LoadPosAsync(txn.PosID);
             }
             catch (Exception ex)
             {

@@ -26,6 +26,8 @@ namespace TandisWebApp.DTOs
         public bool MustChangePassword { get; set; }
         public string ReturnUrl { get; set; } = "/Home";
         public int RoleID { get; set; } = 1;   // ✅ جدید: 1=ورزشکار 2=مربی
+        /// <summary>مدت نشست موقت پنل کاربر (ثانیه) — فقط RoleID=1</summary>
+        public int SessionSeconds { get; set; }
     }
 
     public class ChangePasswordRequest

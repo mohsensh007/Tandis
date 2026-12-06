@@ -1,0 +1,61 @@
+/* ============================================================
+   Text clarity layer — global typography readability
+   - removes decorative text shadows that blur glyphs
+   - strengthens muted/soft text contrast in light & dark
+   - enables crisp rendering without changing font families/sizes
+   Loaded LAST in every panel layout.
+   ============================================================ */
+
+/* 1) No text shadows anywhere (headings, cards, buttons, tables, modals...) */
+*,
+*::before,
+*::after {
+    text-shadow: none !important;
+}
+
+/* 2) Crisp glyph rendering, no synthetic blur */
+html {
+    -webkit-font-smoothing: subpixel-antialiased;
+    -moz-osx-font-smoothing: auto;
+    text-rendering: optimizeLegibility;
+}
+
+/* 3) Higher contrast for secondary text — same palette, less washed out */
+html[data-theme="light"] {
+    --g-text-soft: rgba(15, 27, 45, .88);
+    --g-muted: rgba(15, 27, 45, .76);
+}
+
+html[data-theme="dark"] {
+    --g-text-soft: rgba(233, 239, 249, .90);
+    --g-muted: rgba(233, 239, 249, .78);
+}
+
+/* 4) Text elements that previously relied on faded opacity */
+.session-card .session-coach,
+.session-stats,
+.mp-period,
+.commerce-stock,
+.st-sub,
+.ps-sub,
+.ds-sub {
+    opacity: 1 !important;
+}
+
+/* 5) Keep disabled controls visibly disabled but still legible */
+button:disabled,
+.btn:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+    opacity: .78;
+}
+
+/* 6) Active navigation / selected states stay readable in both themes */
+.nav-link,
+.dropdown-item,
+.list-group-item,
+.table td,
+.table th {
+    text-shadow: none !important;
+}

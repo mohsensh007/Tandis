@@ -17,8 +17,9 @@ namespace TandisWebApp.Controllers
         private readonly ClubRuleService _rules;
         private readonly MemberRegistrationService _register;
         private readonly FaceDeviceService _face;
+        private readonly DeskPermissionService _deskPerms;
 
-        public AccountController(MemberAuthService auth, CommonHelperService helper, MessageService messages, ClubRuleService rules, MemberRegistrationService register, FaceDeviceService face)
+        public AccountController(MemberAuthService auth, CommonHelperService helper, MessageService messages, ClubRuleService rules, MemberRegistrationService register, FaceDeviceService face, DeskPermissionService deskPerms)
         {
             _auth = auth;
             _helper = helper;
@@ -26,6 +27,15 @@ namespace TandisWebApp.Controllers
             _rules = rules;
             _register = register;
             _face = face;
+            _deskPerms = deskPerms;
+        }
+
+        /// <summary>ثبت‌نام از میز خدمات فقط اگر «ثبت‌نام» برای همان کارشناس مجاز باشد</summary>
+        private async Task<bool> DeskRegisterDeniedAsync()
+        {
+            if (User.FindFirstValue("DeskAccess") != "true") return false;
+            if (!short.TryParse(User.FindFirstValue("UserID"), out var uid)) return true;
+            return !await _deskPerms.IsAllowedAsync(uid, "register");
         }
 
         // ============================================================
@@ -65,6 +75,7 @@ namespace TandisWebApp.Controllers
             // حذف هر دو کوکی تا session کاملاً پاک شود
             Response.Cookies.Delete("X-Access-Token");
             Response.Cookies.Delete("X-Admin-Token");
+            Response.Cookies.Delete("X-Session-Exp");
             return RedirectToAction("Login");
         }
 
@@ -88,7 +99,8 @@ namespace TandisWebApp.Controllers
             // تا توکن عضو اولویت پیدا کند و Session مدیر با عضو تداخل نکند.
             Response.Cookies.Delete("X-Admin-Token");
 
-            // ذخیره توکن در کوکی
+            // ورود عادی (کوکی ۲۴ ساعته) — نشست موقت/شمارنده مخصوص پنل میز خدمات است، نه پنل عضو
+            Response.Cookies.Delete("X-Session-Exp");
             Response.Cookies.Append("X-Access-Token", result.Data!.Token, new CookieOptions
             {
                 HttpOnly = true,
@@ -105,16 +117,21 @@ namespace TandisWebApp.Controllers
                 : returnUrl;
             return Ok(result);
         }
+
         /// <summary>
         /// صفحه ثبت‌نام عضو جدید (ویزارد)
         /// desk=1 → ثبت‌نام از «میز خدمات»؛ بعد از پایان به همان پنل ۵ کارتی برمی‌گردد (نه لاگین).
         /// </summary>
         [HttpGet]
-        public IActionResult Register(string? desk = null)
+        public async Task<IActionResult> Register(string? desk = null)
         {
             // ?desk=1 یعنی ثبت‌نام از میز خدمات → «بازگشت» باید به /Desk برود، نه صفحهٔ ورود
             var deskMode = !string.IsNullOrWhiteSpace(desk)
                 && (desk == "1" || string.Equals(desk, "true", StringComparison.OrdinalIgnoreCase));
+
+            if (deskMode && await DeskRegisterDeniedAsync())
+                return Redirect("/Desk");
+
             ViewData["DeskMode"] = deskMode;
             return View();
         }
@@ -132,6 +149,9 @@ namespace TandisWebApp.Controllers
         [Route("api/Account/Register")]
         public async Task<IActionResult> RegisterApi([FromBody] RegisterMemberRequest req)
         {
+            if (await DeskRegisterDeniedAsync())
+                return StatusCode(StatusCodes.Status403Forbidden, new { success = false, message = "دسترسی به ثبت‌نام برای شما غیرفعال است" });
+
             var result = await _register.RegisterAsync(req);
             return Ok(new { success = result.Success, message = result.Message, data = result.Data });
         }

@@ -1,4 +1,4 @@
-@using TandisWebApp.Services
+﻿@using TandisWebApp.Services
 @{
     Layout = null;
     var deskUser = ViewData["DeskUser"]?.ToString() ?? "کاربر";
@@ -17,7 +17,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#DCE5F0" />
+    <meta name="theme-color" content="#EDF2F9" />
     <title>@title | میز خدمات @clubName</title>
     <script>
         (function () {
@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="~/css/theme-arctic.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme-glass.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme-cool-mist.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/desk-session.css" asp-append-version="true" />
     <style>
         body { min-height: 100vh; font-family: inherit; }
         .dk-commerce-head {
@@ -74,6 +75,8 @@
             align-items: center; justify-content: center; padding: 16px;
         }
         .dk-pay-modal.open { display: flex; }
+        /* مرحلهٔ ورود و نام مهمان: بالای پنجرهٔ پرداخت */
+        #dkEntry, #dkGuestName { z-index: 1090; }
         .dk-pay-box {
             width: 100%; max-width: 430px; padding: 22px; border-radius: 24px;
             max-height: 94vh; overflow-y: auto;
@@ -443,7 +446,100 @@
             }
         }
 
+
+        /* ============================================================
+           انتخاب روش پرداخت: دو گزینهٔ مستقل + مرحلهٔ کیف پول
+           ============================================================ */
+        .dk-pay-step[hidden] { display: none !important; }
+
+        .dk-pay-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            margin-top: 8px;
+            padding: 13px 14px;
+            border-radius: 18px;
+            text-align: right;
+            cursor: pointer;
+            color: var(--g-text);
+            border: 1px solid color-mix(in srgb, var(--g-primary) 32%, transparent);
+            background-color: color-mix(in srgb, var(--g-nested-solid) 30%, transparent);
+            background-image: none;
+            transition: border-color .18s ease, transform .18s ease;
+        }
+
+        .dk-pay-option:hover,
+        .dk-pay-option:focus-visible {
+            border-color: color-mix(in srgb, var(--g-primary) 64%, transparent);
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        .dk-pay-option-icon {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            font-size: 1.25rem;
+            color: color-mix(in srgb, var(--g-primary) 88%, var(--g-text));
+            border: 1px solid color-mix(in srgb, var(--g-primary) 34%, transparent);
+            background-color: var(--g-card-solid);
+            background-image: none;
+        }
+
+        .dk-pay-option-text b { display: block; font-size: .9rem; font-weight: 800; }
+        .dk-pay-option-text small { display: block; font-size: .72rem; opacity: .8; margin-top: 2px; }
+
+        /* ============================================================
+           آیکون کارت‌ها: بزرگ‌تر و با ابعاد ثابت (مستقل از طول عنوان)
+           ============================================================ */
+        html[data-theme] body:not(#lu):not(#mt-theme):not(#app) :is(.commerce-product-icon, .commerce-card-icon) {
+            width: 64px !important;
+            height: 64px !important;
+            min-width: 64px;
+            min-height: 64px;
+            flex: 0 0 64px;
+            display: grid;
+            place-items: center;
+        }
+
+        html[data-theme] body:not(#lu):not(#mt-theme):not(#app) :is(.commerce-product-icon, .commerce-card-icon) i {
+            font-size: 1.7rem !important;
+            line-height: 1;
+        }
+
+        @@media (max-width: 575.98px) {
+            html[data-theme] body:not(#lu):not(#mt-theme):not(#app) :is(.commerce-product-icon, .commerce-card-icon) {
+                width: 54px !important;
+                height: 54px !important;
+                min-width: 54px;
+                min-height: 54px;
+                flex-basis: 54px;
+            }
+
+            html[data-theme] body:not(#lu):not(#mt-theme):not(#app) :is(.commerce-product-icon, .commerce-card-icon) i {
+                font-size: 1.45rem !important;
+            }
+        }
+
+        /* آیکون دسته‌بندی‌ها: اندازهٔ ثابت برای همهٔ دسته‌ها */
+        .commerce-category-button i,
+        .commerce-category-button .bi {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 18px;
+            font-size: 1rem;
+            line-height: 1;
+            display: inline-grid;
+            place-items: center;
+        }
+
     </style>
+<link rel="stylesheet" href="~/css/tandis-blue.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/text-clarity.css" asp-append-version="true" />
 </head>
 <body class="member-ui">
     <div class="dk-commerce-head">
@@ -457,38 +553,18 @@
         </div>
     </div>
 
-    @if (member != null)
-    {
-        <div class="dk-open-strip">
-            <div class="dk-member-inner glass-surface">
-                <div>
-                    <b>@member.FullName</b>
-                    <span>کد ملی @member.NationalCode</span>
-                </div>
-                <div class="dk-credits">
-                    <em>فروشگاه: @member.ShopCredit.ToString("N0")</em>
-                    <em>خدمات: @member.ServiceCredit.ToString("N0")</em>
-                    <em>ورزشی: @member.SportCredit.ToString("N0")</em>
-                </div>
-                <a class="dk-back" href="@backUrl/@(kind == "buffet" ? "Buffet" : kind == "services" ? "Services" : "Shop")">
-                    <i class="bi bi-arrow-repeat"></i> تغییر عضو
-                </a>
-            </div>
+    <!-- ✅ لایهٔ نشست عضو: عکس + نام + کد عضویت + شمارندهٔ قرمز -->
+    <div id="dkSessionHost" style="max-width:1240px;margin:0 auto;padding:0 12px;"></div>
+
+    <div class="dk-open-strip">
+        <div class="dk-open-inner glass-surface">
+            <i class="bi bi-unlock-fill"></i>
+            <span id="dkOpenText">
+                برای ثبت خرید روی حساب عضو، <b>کد ملی و رمز عضو</b> را وارد کنید تا نشست عضو باز شود و خریدهای بعدی
+                بدون پرسیدن دوبارهٔ رمز ثبت شوند. خرید <b>مهمان</b> هم ممکن است؛ مهمان فقط با کارت‌خوان پرداخت می‌کند.
+            </span>
         </div>
-    }
-    else
-    {
-        <div class="dk-open-strip">
-            <div class="dk-open-inner glass-surface">
-                <i class="bi bi-unlock-fill"></i>
-                <span>
-                    خرید برای همه باز است. اگر عضو باشگاه هستید، در پنجرهٔ پرداخت دکمهٔ «پرداخت از اعتبار» را بزنید و
-                    <b>کد ملی و رمز خود</b> را وارد کنید؛ در غیر این صورت با دکمهٔ «پرداخت با کارت‌خوان» خرید به‌نام
-                    <b>مهمان</b> ثبت می‌شود.
-                </span>
-            </div>
-        </div>
-    }
+    </div>
 
     @if (isService)
     {
@@ -507,33 +583,54 @@
         <div class="dk-pay-box glass-strong">
             <h2 id="dkPayTitle">پرداخت</h2>
             <div class="dk-pay-amount" id="dkPayAmount">0 ریال</div>
-            <div class="dk-pay-help">
-                برای کسر از اعتبار، کد ملی و رمز عضو را وارد کنید. برای پرداخت با کارت‌خوان نیازی به این اطلاعات
-                نیست و خرید به‌عنوان مهمان ثبت می‌شود (نام مهمان اختیاری است).
+
+            <!-- مرحلهٔ ۱: انتخاب روش پرداخت -->
+            <div class="dk-pay-step" data-pay-step="method">
+                <div class="dk-pay-help" id="dkPayMethodHelp">روش پرداخت را انتخاب کنید.</div>
+
+                <button type="button" class="dk-pay-option" id="dkPayPos">
+                    <span class="dk-pay-option-icon"><i class="bi bi-credit-card-2-front"></i></span>
+                    <span class="dk-pay-option-text">
+                        <b>پرداخت با دستگاه کارت‌خوان</b>
+                        <small>مبلغ روی دستگاه POS ارسال می‌شود</small>
+                    </span>
+                </button>
+
+                <button type="button" class="dk-pay-option" id="dkPayWalletOption">
+                    <span class="dk-pay-option-icon"><i class="bi bi-wallet2"></i></span>
+                    <span class="dk-pay-option-text">
+                        <b>پرداخت از کیف پول</b>
+                        <small>کسر از اعتبار عضو باشگاه</small>
+                    </span>
+                </button>
+
+                <button type="button" class="dk-pay-btn btn-glass" id="dkPayCancel">انصراف</button>
+                <div class="dk-pay-note" id="dkPayNote"></div>
             </div>
 
-            <div class="dk-field">
-                <label for="dkPayNational">کد ملی عضو <span style="opacity:.65">(برای پرداخت از اعتبار)</span></label>
-                <input type="text" id="dkPayNational" class="form-control" inputmode="numeric" maxlength="10"
-                       placeholder="مثلاً 0012345678" autocomplete="off" dir="ltr" readonly onfocus="this.removeAttribute('readonly')" />
-            </div>
-            <div class="dk-field">
-                <label for="dkPayPassword">رمز عضو</label>
-                <input type="password" id="dkPayPassword" class="form-control" placeholder="رمز عبور عضو" autocomplete="off" dir="ltr" />
-            </div>
-            <div class="dk-field">
-                <label for="dkPayGuest">نام مهمان <span style="opacity:.65">(اختیاری)</span></label>
-                <input type="text" id="dkPayGuest" class="form-control" maxlength="50" placeholder="نام و نام خانوادگی مهمان" />
-            </div>
+            <!-- مرحلهٔ ۲: کیف پول — نام کاربری و رمز عبور -->
+            <div class="dk-pay-step" data-pay-step="wallet" hidden>
+                <div class="dk-pay-help">
+                    برای کسر از اعتبار، نام کاربری (کد ملی) و رمز عبور عضو را وارد کنید.
+                </div>
+                <div class="dk-field">
+                    <label for="dkPayNational">نام کاربری (کد ملی)</label>
+                    <input type="text" id="dkPayNational" class="form-control" inputmode="numeric" maxlength="10"
+                           placeholder="مثلاً 0012345678" autocomplete="off" dir="ltr" readonly onfocus="this.removeAttribute('readonly')" />
+                </div>
+                <div class="dk-field">
+                    <label for="dkPayPassword">رمز عبور</label>
+                    <input type="password" id="dkPayPassword" class="form-control" placeholder="رمز عبور عضو" autocomplete="off" dir="ltr" />
+                </div>
 
-            <button type="button" class="dk-pay-btn btn-primary" id="dkPayCredit">
-                <i class="bi bi-wallet2"></i> پرداخت از اعتبار عضو
-            </button>
-            <button type="button" class="dk-pay-btn btn-glass" id="dkPayPos">
-                <i class="bi bi-credit-card-2-front"></i> پرداخت با کارت‌خوان
-            </button>
-            <button type="button" class="dk-pay-btn btn-glass" id="dkPayCancel">انصراف</button>
-            <div class="dk-pay-note" id="dkPayNote"></div>
+                <button type="button" class="dk-pay-btn btn-primary" id="dkPayCredit">
+                    <i class="bi bi-wallet2"></i> پرداخت از کیف پول
+                </button>
+                <button type="button" class="dk-pay-btn btn-glass" id="dkPayBack">
+                    <i class="bi bi-arrow-right"></i> بازگشت
+                </button>
+                <div class="dk-pay-note" id="dkPayWalletNote"></div>
+            </div>
         </div>
     </div>
 
@@ -542,8 +639,8 @@
         <div class="dk-pay-box glass-strong">
             <h2>ورود با کارت‌خوان</h2>
             <div class="dk-pay-help">
-                اگر این خرید برای یک عضو باشگاه است، کد ملی و رمز او را وارد کنید تا خرید به حساب همان عضو ثبت شود.
-                اگر عضو نیست، بدون وارد کردن اطلاعات روی «ادامه به‌عنوان مهمان» بزنید.
+                کد ملی و رمز عضو باشگاه را وارد کنید تا خرید به حساب همان عضو ثبت شود. اگر عضوی در نشست میز فعال است،
+                همین اطلاعات به‌صورت خودکار پر می‌شود و نیازی به وارد کردن دوباره نیست.
             </div>
             <div class="dk-field">
                 <label for="dkPosNational">کد ملی عضو</label>
@@ -557,11 +654,65 @@
             <button type="button" class="dk-pay-btn btn-primary" id="dkPosAuthGo">
                 <i class="bi bi-check2-circle"></i> تأیید و ارسال به کارت‌خوان
             </button>
-            <button type="button" class="dk-pay-btn btn-glass" id="dkPosAuthGuest">
-                <i class="bi bi-person-walking"></i> ادامه به‌عنوان مهمان
+            <button type="button" class="dk-pay-btn btn-glass" id="dkPosAuthBack">
+                <i class="bi bi-arrow-right"></i> بازگشت
             </button>
-            <button type="button" class="dk-pay-btn btn-glass" id="dkPosAuthCancel">انصراف</button>
             <div class="dk-pay-note" id="dkPosAuthNote"></div>
+        </div>
+    </div>
+
+    <!-- ✅ مرحلهٔ ورود: عضو (کد ملی + رمز) یا مهمان — با نشست فعال نمایش داده نمی‌شود -->
+    <div class="dk-pay-modal dk-glass-backdrop" id="dkEntry">
+        <div class="dk-pay-box glass-strong">
+            <h2>ورود به @title</h2>
+            <div class="dk-pay-help">
+                کد ملی و رمز عضو را وارد کنید تا نشست عضو باز شود و خریدهای بعدی بدون پرسیدن دوبارهٔ رمز ثبت شوند.
+                اگر عضو نیستید، «ورود به عنوان مهمان» را بزنید؛ در این حالت پرداخت فقط با دستگاه کارت‌خوان انجام می‌شود.
+            </div>
+            <div class="dk-field">
+                <label for="dkEntryNational">نام کاربری (کد ملی)</label>
+                <input type="text" id="dkEntryNational" class="form-control" inputmode="numeric" maxlength="10"
+                       placeholder="۱۰ رقم" autocomplete="off" dir="ltr" />
+            </div>
+            <div class="dk-field">
+                <label for="dkEntryPassword">رمز عبور</label>
+                <input type="password" id="dkEntryPassword" class="form-control" placeholder="رمز عبور عضو" autocomplete="off" dir="ltr" />
+            </div>
+            <button type="button" class="dk-pay-btn btn-primary" id="dkEntryGo">
+                <i class="bi bi-box-arrow-in-left"></i> ورود با کد ملی و رمز
+            </button>
+            <button type="button" class="dk-pay-btn btn-glass" id="dkEntryGuest">
+                <i class="bi bi-person-walking"></i> ورود به عنوان مهمان
+            </button>
+            <div class="dk-pay-note" id="dkEntryNote"></div>
+        </div>
+    </div>
+
+    <!-- ✅ نام و نام خانوادگی مهمان (اختیاری) — برای چاپ روی فیش -->
+    <div class="dk-pay-modal dk-glass-backdrop" id="dkGuestName">
+        <div class="dk-pay-box glass-strong">
+            <h2>پرداخت مهمان</h2>
+            <div class="dk-pay-help">
+                مبلغ روی دستگاه کارت‌خوان ارسال می‌شود. اگر بخواهید نام و نام خانوادگی مهمان روی فیش چاپ شود، وارد کنید
+                (اختیاری).
+            </div>
+            <div class="dk-field-row">
+                <div class="dk-field">
+                    <label for="dkGuestFirst">نام</label>
+                    <input type="text" id="dkGuestFirst" class="form-control" placeholder="نام" autocomplete="off" />
+                </div>
+                <div class="dk-field">
+                    <label for="dkGuestLast">نام خانوادگی</label>
+                    <input type="text" id="dkGuestLast" class="form-control" placeholder="نام خانوادگی" autocomplete="off" />
+                </div>
+            </div>
+            <button type="button" class="dk-pay-btn btn-primary" id="dkGuestGo">
+                <i class="bi bi-credit-card-2-front"></i> ارسال مبلغ به کارت‌خوان
+            </button>
+            <button type="button" class="dk-pay-btn btn-glass" id="dkGuestBack">
+                <i class="bi bi-arrow-right"></i> بازگشت
+            </button>
+            <div class="dk-pay-note" id="dkGuestNote"></div>
         </div>
     </div>
 
@@ -576,6 +727,7 @@
             club: '@clubName'
         };
     </script>
+    <script src="~/js/desk-session.js" asp-append-version="true"></script>
     <script src="~/js/desk-receipt.js" asp-append-version="true"></script>
     <script src="~/js/desk-commerce.js" asp-append-version="true"></script>
     <script src="~/js/theme.js" asp-append-version="true"></script>

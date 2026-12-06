@@ -152,6 +152,53 @@
             font-size: .8rem;
         }
     }
+
+    /* ===== تنظیم مدت نشست کاربر ===== */
+    .ps-session {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        border: 1px solid color-mix(in srgb, var(--g-primary) 26%, transparent);
+        background: color-mix(in srgb, var(--g-primary) 7%, transparent);
+    }
+
+    .ps-session-info { flex: 1 1 220px; min-width: 0; }
+
+    .ps-session-title {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: .86rem;
+        font-weight: 800;
+        color: var(--g-text);
+        margin-bottom: 4px;
+    }
+
+    .ps-session-title i { color: var(--g-primary); }
+
+    .ps-session-input {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+    }
+
+    .ps-session-input .form-control {
+        width: 110px;
+        text-align: center;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ps-session-input span {
+        font-size: .76rem;
+        color: color-mix(in srgb, var(--g-text) 70%, transparent);
+    }
 </style>
 
 <div class="card">
@@ -160,7 +207,10 @@
             <h5 class="ps-title"><i class="bi bi-sliders me-1"></i> تنظیمات پنل</h5>
             <div class="ps-sub">انتخاب کنید کدام کارت‌ها در «میز خدمات» نمایش داده شوند و کدام بخش‌ها فیش چاپ کنند.</div>
         </div>
-        <a href="/Admin" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> بازگشت</a>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a href="/Admin/DeskStaff" class="btn btn-outline-primary btn-sm"><i class="bi bi-shield-lock"></i> دسترسی پرسنل میز</a>
+            <a href="/Admin" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> بازگشت</a>
+        </div>
     </div>
 
     <div class="purple-style card-body">
@@ -168,6 +218,21 @@
             <i class="bi bi-info-circle me-1"></i>
             تغییرات پس از «ذخیره» و با بازکردن دوبارهٔ پنل میز خدمات اعمال می‌شود. خاموش‌کردن «چاپ فیش» فقط چاپ را
             متوقف می‌کند؛ فیش همچنان روی صفحه نمایش داده می‌شود.
+        </div>
+
+        <div class="ps-session">
+            <div class="ps-session-info">
+                <div class="ps-session-title"><i class="bi bi-hourglass-split"></i> مدت نشست عضو در پنل میز خدمات (ثانیه)</div>
+                <div class="ps-sub">
+                    وقتی کارشناس میز کد ملی و رمز عضو را وارد می‌کند، نشست موقت همان عضو باز می‌شود؛ با هر عملیات تمدید
+                    می‌شود و پس از این مدت، عملیات بعدی دوباره رمز می‌خواهد. (پیش‌فرض ۶۰ ثانیه — حداقل ۱۰ و حداکثر ۳۶۰۰)
+                </div>
+            </div>
+            <div class="ps-session-input">
+                <input type="number" id="psSessionSeconds" class="form-control" inputmode="numeric"
+                       min="10" max="3600" step="5" value="60" aria-label="مدت نشست کاربر به ثانیه" />
+                <span>ثانیه</span>
+            </div>
         </div>
 
         <div class="ps-table" id="psList">
@@ -244,15 +309,24 @@
                     items = res.items || [];
                     state.cards = (res.data && res.data.deskCards) || [];
                     state.print = (res.data && res.data.deskPrint) || [];
+                    var secInput = document.getElementById('psSessionSeconds');
+                    if (secInput) secInput.value = (res.data && res.data.userSessionSeconds) || 60;
                     render();
                 });
             }
 
             document.getElementById('psSave').addEventListener('click', function () {
                 readState();
+                var secInput = document.getElementById('psSessionSeconds');
+                var seconds = secInput ? parseInt(secInput.value, 10) : 60;
+                if (!isFinite(seconds) || seconds < 10 || seconds > 3600) {
+                    showToast('مدت نشست باید بین ۱۰ تا ۳۶۰۰ ثانیه باشد', 'error');
+                    if (secInput) secInput.focus();
+                    return;
+                }
                 var btn = this;
                 btn.disabled = true;
-                apiCall('/api/Admin/PanelSettings', 'POST', { deskCards: state.cards, deskPrint: state.print }, function (res) {
+                apiCall('/api/Admin/PanelSettings', 'POST', { deskCards: state.cards, deskPrint: state.print, userSessionSeconds: seconds }, function (res) {
                     btn.disabled = false;
                     showToast((res && res.message) || 'ذخیره شد', (res && res.success) ? 'success' : 'error');
                 });

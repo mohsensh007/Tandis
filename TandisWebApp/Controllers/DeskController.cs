@@ -21,10 +21,12 @@ namespace TandisWebApp.Controllers
         private readonly ServicePurchaseService _service;
         private readonly ReceiptPrintService _receipt;
         private readonly PanelSettingsService _panel;
+        private readonly DeskPermissionService _perms;
+        private readonly DeskSessionService _session;
 
         public DeskController(DeskService desk, CommonHelperService helper, PosPaymentService pos, BiometricService bio,
                               ShopService shop, ServicePurchaseService service, ReceiptPrintService receipt,
-                              PanelSettingsService panel)
+                              PanelSettingsService panel, DeskPermissionService perms, DeskSessionService session)
         {
             _desk = desk;
             _helper = helper;
@@ -34,6 +36,8 @@ namespace TandisWebApp.Controllers
             _service = service;
             _receipt = receipt;
             _panel = panel;
+            _perms = perms;
+            _session = session;
         }
 
         private short DeskUserID => short.TryParse(User.FindFirstValue("UserID"), out var id) ? id : (short)1;
@@ -48,17 +52,112 @@ namespace TandisWebApp.Controllers
         {
             ViewData["DeskUser"] = DeskName;
             ViewData["ClubName"] = await _helper.GetClubNameAsync();
-            ViewData["DeskCards"] = _panel.Get().DeskCards;
+
+            var perm = await _perms.GetAsync(DeskUserID);
+            var cards = _panel.Get().DeskCards.Where(k => perm.AllowedOps.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
+            ViewData["DeskCards"] = cards;
+            ViewData["AllowedOps"] = perm.AllowedOps;
+            ViewData["DeskPosId"] = perm.PosID;
+            ViewData["DeskPosName"] = perm.PosID == null
+                ? null
+                : (await _perms.GetPosDevicesAsync()).FirstOrDefault(d => d.PosID == perm.PosID)?.PosName;
             return View();
         }
 
-        /// <summary>تنظیمات پنل (کارت‌های قابل نمایش و بخش‌های دارای چاپ فیش)</summary>
+        /// <summary>تنظیمات پنل (کارت‌های مجاز همین کاربر + بخش‌های دارای چاپ فیش)</summary>
         [HttpGet]
         [Route("api/Desk/Panel")]
-        public IActionResult Panel()
+        public async Task<IActionResult> Panel()
         {
             var s = _panel.Get();
-            return Ok(new { success = true, data = new { cards = s.DeskCards, print = s.DeskPrint } });
+            var perm = await _perms.GetAsync(DeskUserID);
+            var cards = s.DeskCards.Where(k => perm.AllowedOps.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
+            return Ok(new
+            {
+                success = true,
+                data = new
+                {
+                    cards,
+                    print = s.DeskPrint,
+                    allowedOps = perm.AllowedOps,
+                    posId = perm.PosID,
+                    posAssigned = perm.PosID != null
+                }
+            });
+        }
+
+        /// <summary>آماده‌سازی دستگاه POS تخصیص‌یافتهٔ همین کارشناس برای درخواست جاری</summary>
+        private async Task<IActionResult?> PreparePosAsync(long? existingTxnId = null)
+        {
+            var posId = await _perms.GetPosIdAsync(DeskUserID);
+            if (posId == null)
+                return Ok(new
+                {
+                    success = false,
+                    message = "دستگاه POS به حساب شما تخصیص نیافته است. برای انجام پرداخت با مدیر سیستم تماس بگیرید."
+                });
+
+            if (existingTxnId != null)
+            {
+                var txnPos = await _pos.GetTransactionPosIdAsync(existingTxnId.Value);
+                if (txnPos != null && txnPos != posId)
+                    return Ok(new { success = false, message = "این تراکنش به دستگاه POS دیگری تعلق دارد و قابل استفاده نیست." });
+            }
+
+            // سرویس‌های داخلی (Shop/Ticket/Register/...) همین دستگاه را استفاده می‌کنند
+            _pos.RequestPosIdOverride = posId;
+            return null;
+        }
+
+        /// <summary>مدت نشست موقت (تنظیمات پنل — فقط میز خدمات)</summary>
+        private int SessionSeconds => Math.Max(10, _panel.Get().UserSessionSeconds);
+
+        /// <summary>خروجی وضعیت نشست موقت عضو برای UI</summary>
+        private object? SessionPayload()
+        {
+            var s = _session.Get(DeskUserID);
+            if (s == null) return null;
+            _session.Touch(DeskUserID, SessionSeconds);
+            return new
+            {
+                memberID = s.MemberID,
+                fullName = s.FullName,
+                nationalCode = s.NationalCode,
+                remaining = _session.RemainingSeconds(DeskUserID),
+                seconds = SessionSeconds
+            };
+        }
+
+        /// <summary>
+        /// ✅ یافتن عضو برای عملیات میز: با رمز → اعتبارسنجی و باز شدن نشست؛ بدون رمز →
+        /// اگر نشست فعال همان عضو وجود داشته باشد، بدون پرسیدن دوبارهٔ رمز پذیرفته می‌شود.
+        /// </summary>
+        private async Task<(bool ok, string message, DeskMemberDto? data)> FindDeskMemberAsync(string? nationalCode, string? password)
+        {
+            if (!string.IsNullOrWhiteSpace(password))
+            {
+                var r = await _desk.FindMemberAsync(nationalCode, password, true);
+                if (r.ok && r.data != null)
+                {
+                    var photo = await _desk.GetMemberImageAsync(r.data.MemberID);
+                    _session.Open(DeskUserID, r.data.MemberID, r.data.NationalCode, r.data.FullName, SessionSeconds, photo);
+                }
+                return r;
+            }
+
+            var nc = (nationalCode ?? "").Trim();
+            var s = _session.Get(DeskUserID);
+            if (s != null && (nc.Length == 0 || nc == s.NationalCode))
+            {
+                var r = await _desk.FindMemberAsync(s.NationalCode, null, false);
+                if (r.ok && r.data != null)
+                {
+                    _session.Touch(DeskUserID, SessionSeconds);
+                    return r;
+                }
+            }
+
+            return await _desk.FindMemberAsync(nationalCode, password, true);
         }
 
         /// <summary>
@@ -96,6 +195,7 @@ namespace TandisWebApp.Controllers
             if (!ok)
                 return Ok(new { success = false, message = msg });
 
+            _session.Close(DeskUserID);
             Response.Cookies.Delete("X-Admin-Token");
             Response.Cookies.Delete("X-Access-Token");
             return Ok(new { success = true, message = "خروج انجام شد", redirect = "/Account/Login" });
@@ -115,7 +215,9 @@ namespace TandisWebApp.Controllers
         [Route("api/Desk/FindMember")]
         public async Task<IActionResult> FindMember([FromBody] FindMemberReq req)
         {
-            var (ok, msg, data) = await _desk.FindMemberAsync(req.NationalCode, req.Password, req.RequirePassword);
+            var (ok, msg, data) = req.RequirePassword
+                ? await FindDeskMemberAsync(req.NationalCode, req.Password)
+                : await _desk.FindMemberAsync(req.NationalCode, req.Password, false);
             if (!ok)
                 return Ok(new { success = false, message = msg });
 
@@ -130,8 +232,74 @@ namespace TandisWebApp.Controllers
                     sportCredit = data.SportCredit,
                     shopCredit = data.ShopCredit,
                     serviceCredit = data.ServiceCredit
+                },
+                session = SessionPayload()
+            });
+        }
+
+        /// <summary>وضعیت نشست موقت عضو (فقط خواندن — تمدید با هر عملیات انجام می‌شود)</summary>
+        [HttpPost]
+        [Route("api/Desk/MemberSession")]
+        public IActionResult MemberSession()
+        {
+            var s = _session.Get(DeskUserID);
+            if (s == null)
+                return Ok(new { success = true, active = false });
+
+            return Ok(new
+            {
+                success = true,
+                active = true,
+                data = new
+                {
+                    memberID = s.MemberID,
+                    fullName = s.FullName,
+                    nationalCode = s.NationalCode,
+                    remaining = _session.RemainingSeconds(DeskUserID),
+                    seconds = SessionSeconds
                 }
             });
+        }
+
+        /// <summary>تمدید نشست با هر کلیک/لمس/اسکرول کارشناس روی صفحه</summary>
+        [HttpPost]
+        [Route("api/Desk/MemberSession/Touch")]
+        public IActionResult TouchMemberSession()
+        {
+            Response.Headers["Cache-Control"] = "no-store";
+            var s = _session.Touch(DeskUserID, SessionSeconds);
+            if (s == null)
+                return Ok(new { success = true, active = false });
+
+            return Ok(new
+            {
+                success = true,
+                active = true,
+                remaining = _session.RemainingSeconds(DeskUserID),
+                seconds = SessionSeconds
+            });
+        }
+
+        /// <summary>عکس عضوِ نشست فعال (برای لایهٔ نشست در پنل میز)</summary>
+        [HttpGet]
+        [Route("api/Desk/MemberSession/Photo")]
+        public IActionResult MemberSessionPhoto()
+        {
+            Response.Headers["Cache-Control"] = "no-store";
+            var s = _session.Get(DeskUserID);
+            if (s?.Photo == null || s.Photo.Length == 0)
+                return NotFound();
+
+            return File(s.Photo, "image/jpeg");
+        }
+
+        /// <summary>بستن دستی نشست موقت عضو در میز</summary>
+        [HttpPost]
+        [Route("api/Desk/MemberSession/Close")]
+        public IActionResult CloseMemberSession()
+        {
+            _session.Close(DeskUserID);
+            return Ok(new { success = true });
         }
 
         // ============================================================
@@ -148,11 +316,15 @@ namespace TandisWebApp.Controllers
             public long? PosTxnId { get; set; }
         }
 
+        [DeskPermission("charge")]
         [HttpPost]
         [Route("api/Desk/Charge")]
         public async Task<IActionResult> Charge([FromBody] ChargeReq req)
         {
-            var (ok, msg, member) = await _desk.FindMemberAsync(req.NationalCode, req.Password, true);
+            var denied = await PreparePosAsync(req.PosTxnId);
+            if (denied != null) return denied;
+
+            var (ok, msg, member) = await FindDeskMemberAsync(req.NationalCode, req.Password);
             if (!ok || member == null)
                 return Ok(new { success = false, message = msg });
 
@@ -200,10 +372,14 @@ namespace TandisWebApp.Controllers
             public long? PosTxnId { get; set; }
         }
 
+        [DeskPermission("ticket")]
         [HttpPost]
         [Route("api/Desk/BuyTicket")]
         public async Task<IActionResult> BuyTicket([FromBody] TicketReq req)
         {
+            var denied = await PreparePosAsync(req.PosTxnId);
+            if (denied != null) return denied;
+
             var result = await _desk.SellTicketAsync(DeskUserID, ShiftID, req.TarefeID, req.PosTxnId, req.Qty);
             return Ok(new
             {
@@ -243,10 +419,14 @@ namespace TandisWebApp.Controllers
             public long? PosTxnId { get; set; }
         }
 
+        [DeskPermission("single")]
         [HttpPost]
         [Route("api/Desk/BuySingleGuest")]
         public async Task<IActionResult> BuySingleGuest([FromBody] GuestSingleReq req)
         {
+            var denied = await PreparePosAsync(req.PosTxnId);
+            if (denied != null) return denied;
+
             var result = await _desk.SellGuestSingleSessionAsync(DeskUserID, ShiftID, req.SportSanseID,
                                                                  req.GuestName, req.GuestMobile, req.PosTxnId);
             return Ok(new
@@ -260,10 +440,14 @@ namespace TandisWebApp.Controllers
             });
         }
 
+        [DeskPermission("single")]
         [HttpPost]
         [Route("api/Desk/BuySingle")]
         public async Task<IActionResult> BuySingle([FromBody] SingleReq req)
         {
+            var denied = await PreparePosAsync(req.PosTxnId);
+            if (denied != null) return denied;
+
             var result = await _desk.SellSingleSessionAsync(DeskUserID, ShiftID, req.SportSanseID,
                                                             req.NationalCode ?? "", req.PosTxnId);
             return Ok(new
@@ -292,7 +476,7 @@ namespace TandisWebApp.Controllers
         [Route("api/Desk/Periods")]
         public async Task<IActionResult> Periods([FromBody] PeriodReq req)
         {
-            var (ok, msg, member) = await _desk.FindMemberAsync(req.NationalCode, req.Password, true);
+            var (ok, msg, member) = await FindDeskMemberAsync(req.NationalCode, req.Password);
             if (!ok || member == null)
                 return Ok(new { success = false, message = msg });
 
@@ -319,11 +503,18 @@ namespace TandisWebApp.Controllers
             public long? PosTxnId { get; set; }
         }
 
+        [DeskPermission("renew")]
         [HttpPost]
         [Route("api/Desk/Renew")]
         public async Task<IActionResult> Renew([FromBody] RenewReq req)
         {
-            var (ok, msg, member) = await _desk.FindMemberAsync(req.NationalCode, req.Password, true);
+            if (!string.Equals(req.Method, "credit", StringComparison.OrdinalIgnoreCase) || req.PosTxnId != null)
+            {
+                var denied = await PreparePosAsync(req.PosTxnId);
+                if (denied != null) return denied;
+            }
+
+            var (ok, msg, member) = await FindDeskMemberAsync(req.NationalCode, req.Password);
             if (!ok || member == null)
                 return Ok(new { success = false, message = msg });
 
@@ -342,12 +533,15 @@ namespace TandisWebApp.Controllers
         // ============================================================
         //  ✅ ۶-۸) فروشگاه / بوفه / خدمات — همان UI پنل عضو برای میز خدمات
         // ============================================================
+        [DeskPermission("shop")]
         [HttpGet]
         public Task<IActionResult> Shop(int? member) => CommercePage("shop", member);
 
+        [DeskPermission("buffet")]
         [HttpGet]
         public Task<IActionResult> Buffet(int? member) => CommercePage("buffet", member);
 
+        [DeskPermission("services")]
         [HttpGet]
         public Task<IActionResult> Services(int? member) => CommercePage("services", member);
 
@@ -356,8 +550,13 @@ namespace TandisWebApp.Controllers
             ViewData["DeskUser"] = DeskName;
             ViewData["ClubName"] = await _helper.GetClubNameAsync();
             ViewData["Kind"] = kind;
-            ViewData["MemberCard"] = member.HasValue && member.Value > 0
-                ? await _desk.GetMemberCardAsync(member.Value)
+
+            // ✅ اگر عضوی در نشست میز فعال است، همان عضو انتخاب‌شده است
+            var memberId = member.HasValue && member.Value > 0
+                ? member.Value
+                : (_session.Get(DeskUserID)?.MemberID ?? 0);
+            ViewData["MemberCard"] = memberId > 0
+                ? await _desk.GetMemberCardAsync(memberId)
                 : null;
             return View("Commerce");
         }
@@ -396,10 +595,14 @@ namespace TandisWebApp.Controllers
             public bool IsBuffet { get; set; }
         }
 
+        [DeskPermission("shop", "buffet")]
         [HttpPost]
         [Route("api/Desk/Commerce/Categories")]
         public async Task<IActionResult> CommerceCategories([FromBody] CommerceCatReq? req)
         {
+            if (!await _perms.IsAllowedAsync(DeskUserID, (req?.IsBuffet ?? false) ? "buffet" : "shop"))
+                return StatusCode(403, new { success = false, message = "دسترسی به این بخش برای شما غیرفعال است" });
+
             var list = await _shop.GetCategoriesAsync(req?.IsBuffet ?? false, ShiftID);
             return Ok(new { success = true, data = list });
         }
@@ -410,14 +613,19 @@ namespace TandisWebApp.Controllers
             public int? CategoryID { get; set; }
         }
 
+        [DeskPermission("shop", "buffet")]
         [HttpPost]
         [Route("api/Desk/Commerce/Stuffs")]
         public async Task<IActionResult> CommerceStuffs([FromBody] CommerceStuffReq? req)
         {
+            if (!await _perms.IsAllowedAsync(DeskUserID, (req?.IsBuffet ?? false) ? "buffet" : "shop"))
+                return StatusCode(403, new { success = false, message = "دسترسی به این بخش برای شما غیرفعال است" });
+
             var list = await _shop.GetStuffsAsync(req?.IsBuffet ?? false, ShiftID, req?.CategoryID);
             return Ok(new { success = true, data = list });
         }
 
+        [DeskPermission("services")]
         [HttpPost]
         [Route("api/Desk/Commerce/ServiceList")]
         public async Task<IActionResult> CommerceServiceList()
@@ -437,7 +645,7 @@ namespace TandisWebApp.Controllers
         [Route("api/Desk/Commerce/VerifyMember")]
         public async Task<IActionResult> CommerceVerifyMember([FromBody] VerifyMemberReq? req)
         {
-            var (ok, msg, dto) = await _desk.FindMemberAsync(req?.NationalCode, req?.Password, true);
+            var (ok, msg, dto) = await FindDeskMemberAsync(req?.NationalCode, req?.Password);
             if (!ok || dto == null)
                 return Ok(new { success = false, message = msg });
 
@@ -477,13 +685,14 @@ namespace TandisWebApp.Controllers
             if (string.IsNullOrWhiteSpace(nationalCode) && string.IsNullOrWhiteSpace(password))
                 return (true, 0, "");
 
-            var (ok, msg, dto) = await _desk.FindMemberAsync(nationalCode, password, true);
+            var (ok, msg, dto) = await FindDeskMemberAsync(nationalCode, password);
             if (!ok || dto == null)
                 return (false, 0, msg);
 
             return (true, dto.MemberID, "");
         }
 
+        [DeskPermission("shop", "buffet")]
         [HttpPost]
         [Route("api/Desk/Commerce/Buy")]
         public async Task<IActionResult> CommerceBuy([FromBody] CommerceBuyReq? req)
@@ -491,7 +700,15 @@ namespace TandisWebApp.Controllers
             if (req == null)
                 return Ok(new { success = false, message = "درخواست نامعتبر است" });
 
+            if (!await _perms.IsAllowedAsync(DeskUserID, req.IsBuffet ? "buffet" : "shop"))
+                return StatusCode(403, new { success = false, message = "دسترسی به این بخش برای شما غیرفعال است" });
+
             string method = (req.Method ?? "credit").ToLowerInvariant();
+            if (!string.Equals(method, "credit", StringComparison.OrdinalIgnoreCase) || req.PosTxnId != null)
+            {
+                var denied = await PreparePosAsync(req.PosTxnId);
+                if (denied != null) return denied;
+            }
             bool hasCredentials = !string.IsNullOrWhiteSpace(req.NationalCode) || !string.IsNullOrWhiteSpace(req.Password);
 
             var member = await ResolveMemberAsync(req.NationalCode, req.Password);
@@ -552,6 +769,7 @@ namespace TandisWebApp.Controllers
             public string? GuestName { get; set; }
         }
 
+        [DeskPermission("services")]
         [HttpPost]
         [Route("api/Desk/Commerce/BuyService")]
         public async Task<IActionResult> CommerceBuyService([FromBody] CommerceServiceReq? req)
@@ -560,6 +778,11 @@ namespace TandisWebApp.Controllers
                 return Ok(new { success = false, message = "درخواست نامعتبر است" });
 
             string method = (req.Method ?? "credit").ToLowerInvariant();
+            if (!string.Equals(method, "credit", StringComparison.OrdinalIgnoreCase) || req.PosTxnId != null)
+            {
+                var denied = await PreparePosAsync(req.PosTxnId);
+                if (denied != null) return denied;
+            }
             bool hasCredentials = !string.IsNullOrWhiteSpace(req.NationalCode) || !string.IsNullOrWhiteSpace(req.Password);
 
             var member = await ResolveMemberAsync(req.NationalCode, req.Password);
@@ -628,6 +851,7 @@ namespace TandisWebApp.Controllers
         }
 
         /// <summary>ثبت‌نام/تمدید دوره از میز خدمات — روی همان منطق تمدید عضو (اعتبار یا کارت‌خوان)</summary>
+        [DeskPermission("register")]
         [HttpPost]
         [Route("api/Desk/RegisterCourse")]
         public async Task<IActionResult> RegisterCourse([FromBody] RegisterCourseReq req)
@@ -635,12 +859,18 @@ namespace TandisWebApp.Controllers
             if (req == null || req.SportSanseID <= 0)
                 return Ok(new { success = false, message = "سانس را انتخاب کنید" });
 
+            if (!string.Equals(req.Method, "credit", StringComparison.OrdinalIgnoreCase) || req.PosTxnId != null)
+            {
+                var denied = await PreparePosAsync(req.PosTxnId);
+                if (denied != null) return denied;
+            }
+
             int memberID = req.MemberID;
 
             // اگر کد ملی و رمز داده شده، عضو از همان‌جا تشخیص داده می‌شود
             if (memberID <= 0 && !string.IsNullOrWhiteSpace(req.NationalCode))
             {
-                var (ok, msg, dto) = await _desk.FindMemberAsync(req.NationalCode, req.Password, true);
+                var (ok, msg, dto) = await FindDeskMemberAsync(req.NationalCode, req.Password);
                 if (!ok || dto == null)
                     return Ok(new { success = false, message = msg });
                 memberID = dto.MemberID;

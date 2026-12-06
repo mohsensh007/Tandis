@@ -249,6 +249,15 @@ namespace TandisWebApp.DTOs
         public string SportName { get; set; } = string.Empty;
         public bool IsGuest { get; set; }
 
+        /// <summary>نقش کاربر از Gen_Members.RoleID — 1 ورزشکار، 2 مربی، 3/4 پرسنل</summary>
+        public int? RoleID { get; set; }
+
+        /// <summary>دسته‌بندی حاضرین: athlete | coach | staff</summary>
+        public string RoleCategory { get; set; } = "athlete";
+
+        /// <summary>برچسب فارسی دسته برای نمایش</summary>
+        public string RoleLabel { get; set; } = "ورزشکار";
+
         /// <summary>زمان حضور در باشگاه به دقیقه (از لحظه ورود تا الان)</summary>
         public int DurationMinutes { get; set; }
     }

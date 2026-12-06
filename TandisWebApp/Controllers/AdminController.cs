@@ -15,6 +15,7 @@ namespace TandisWebApp.Controllers
         private readonly ProfileService _profile;
         private readonly ClubRuleService _rules;
         private readonly PanelSettingsService _panel;
+        private readonly DeskPermissionService _deskPerms;
 
         private short? CurrentAdminUserID
         {
@@ -27,7 +28,7 @@ namespace TandisWebApp.Controllers
         }
 
         public AdminController(AdminAuthService auth, AdminReportService reports, MessageService message, ProfileService profile,
-                               ClubRuleService rules, PanelSettingsService panel)
+                               ClubRuleService rules, PanelSettingsService panel, DeskPermissionService deskPerms)
         {
             _auth = auth;
             _reports = reports;
@@ -35,6 +36,7 @@ namespace TandisWebApp.Controllers
             _profile = profile;
             _rules = rules;
             _panel = panel;
+            _deskPerms = deskPerms;
         }
 
         private short AdminShiftID => User.GetAdminShiftID();
@@ -100,6 +102,68 @@ namespace TandisWebApp.Controllers
 
             _panel.Save(req);
             return Ok(new { success = true, message = "تنظیمات پنل ذخیره شد" });
+        }
+
+        // ============================================================
+        //  دسترسی کاربران میز خدمات + تخصیص POS
+        // ============================================================
+        [AdminAuthorize]
+        [HttpGet]
+        public IActionResult DeskStaff()
+        {
+            ViewData["Title"] = "دسترسی پرسنل میز خدمات";
+            return View();
+        }
+
+        [AdminAuthorize]
+        [HttpGet]
+        [Route("api/Admin/DeskStaff")]
+        public async Task<IActionResult> DeskStaffApi()
+        {
+            var staff = await _deskPerms.GetStaffAsync();
+            var rows = new List<object>();
+            foreach (var s in staff)
+            {
+                var p = await _deskPerms.GetAsync(s.UserID);
+                rows.Add(new
+                {
+                    s.UserID,
+                    s.UserName,
+                    s.FullName,
+                    s.IsActive,
+                    s.ShiftID,
+                    allowedOps = p.AllowedOps,
+                    posId = p.PosID,
+                    isDefault = p.IsDefault
+                });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                staff = rows,
+                operations = PanelSettingsService.Items.Select(i => new { i.Key, i.Title, i.Icon }),
+                posDevices = await _deskPerms.GetPosDevicesAsync()
+            });
+        }
+
+        public class DeskStaffSaveReq
+        {
+            public short UserID { get; set; }
+            public List<string>? AllowedOps { get; set; }
+            public byte? PosID { get; set; }
+        }
+
+        [AdminAuthorize]
+        [HttpPost]
+        [Route("api/Admin/DeskStaff/Save")]
+        public async Task<IActionResult> SaveDeskStaffApi([FromBody] DeskStaffSaveReq? req)
+        {
+            if (req == null || req.UserID <= 0)
+                return Ok(new { success = false, message = "درخواست نامعتبر است" });
+
+            var (ok, msg) = await _deskPerms.SaveAsync(req.UserID, req.AllowedOps, req.PosID);
+            return Ok(new { success = ok, message = msg });
         }
 
         [AdminAuthorize]

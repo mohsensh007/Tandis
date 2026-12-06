@@ -71,6 +71,7 @@ namespace TandisWebApp.Services
                 bool hasChangedPass = await _db.Kiosk_ChangePassLogs
                     .AnyAsync(x => x.MemberID == member.m.MemberID);
                 var roleID = (int?)member.m.RoleID ?? 1;
+
                 // تولید توکن JWT
                 var token = _jwt.GenerateToken(
                     member.m.MemberID,

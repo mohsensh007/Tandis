@@ -48,6 +48,14 @@ namespace TandisWebApp.Services
         /// <summary>شناسه دستگاه POS ثابت که مبلغ وب‌اپ روی آن ارسال می‌شود (از appsettings)</summary>
         public byte ConfiguredPosId => (byte)(_config.GetValue<int?>("PosPayment:PosId") ?? 1);
 
+        /// <summary>
+        /// دستگاه POS درخواست جاری (میز خدمات). اگر کاربر میز دستگاه تخصیص‌یافته داشته باشد،
+        /// همین مقدار به‌جای دستگاه پیش‌فرض استفاده می‌شود. برای هر درخواست scoped است.
+        /// </summary>
+        public byte? RequestPosIdOverride { get; set; }
+
+        public byte EffectivePosId => RequestPosIdOverride ?? ConfiguredPosId;
+
         /// <summary>مهلت انتظار تراکنش (دقیقه) - بعد از آن Agent آن را EXPIRED می‌کند</summary>
         public int TtlMinutes => _config.GetValue<int?>("PosPayment:TtlMinutes") ?? 5;
 
@@ -59,7 +67,7 @@ namespace TandisWebApp.Services
             if (amount <= 0)
                 return new ApiResponse<long> { Success = false, Message = "مبلغ پرداخت نامعتبر است" };
 
-            var posId = ConfiguredPosId;
+            var posId = EffectivePosId;
             var pos = await _db.Gen_PosTbls.AsNoTracking()
                 .FirstOrDefaultAsync(p => p.PosID == posId);
             if (pos == null)
@@ -186,6 +194,13 @@ namespace TandisWebApp.Services
         //  وضعیت تراکنش برای میز خدمات (بدون قید مالکیت عضو)
         //  فقط برای کاربران احراز‌هویت‌شدهٔ Desk استفاده می‌شود.
         // ============================================================
+        /// <summary>دستگاه ثبت‌شده روی تراکنش (برای اعتبارسنجی تخصیص POS پرسنل)</summary>
+        public Task<byte?> GetTransactionPosIdAsync(long txnId) =>
+            _db.ACC_PosTransactions.AsNoTracking()
+                .Where(x => x.PcPosTransactionID == txnId)
+                .Select(x => x.PosID)
+                .FirstOrDefaultAsync();
+
         public async Task<PosPaymentStatusDto> GetStatusAnyAsync(long txnId)
         {
             var txn = await _db.ACC_PosTransactions.AsNoTracking()

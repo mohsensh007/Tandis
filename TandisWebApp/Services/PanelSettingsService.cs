@@ -8,6 +8,9 @@ namespace TandisWebApp.Services
     {
         public List<string> DeskCards { get; set; } = new();
         public List<string> DeskPrint { get; set; } = new();
+
+        /// <summary>مدت اعتبار نشست موقت پنل کاربر (ثانیه) — پیش‌فرض ۶۰</summary>
+        public int UserSessionSeconds { get; set; } = PanelSettingsService.DefaultUserSessionSeconds;
     }
 
     /// <summary>یک آیتم قابل تنظیم (کارت میز خدمات / نوع فیش)</summary>
@@ -26,6 +29,10 @@ namespace TandisWebApp.Services
     /// </summary>
     public class PanelSettingsService
     {
+        public const int DefaultUserSessionSeconds = 60;
+        public const int MinUserSessionSeconds = 10;
+        public const int MaxUserSessionSeconds = 3600;
+
         public static readonly PanelItemInfo[] Items =
         {
             new("charge",   "افزایش اعتبار", "wallet2"),
@@ -54,7 +61,7 @@ namespace TandisWebApp.Services
         {
             lock (_lock)
             {
-                var result = new PanelSettings { DeskCards = Keys.ToList(), DeskPrint = Keys.ToList() };
+                var result = new PanelSettings { DeskCards = Keys.ToList(), DeskPrint = Keys.ToList(), UserSessionSeconds = DefaultUserSessionSeconds };
                 try
                 {
                     if (!File.Exists(_path)) return result;
@@ -65,6 +72,7 @@ namespace TandisWebApp.Services
 
                     result.DeskCards = Clean(saved.DeskCards);
                     result.DeskPrint = Clean(saved.DeskPrint);
+                    result.UserSessionSeconds = ClampSeconds(saved.UserSessionSeconds);
                     return result;
                 }
                 catch (Exception ex)
@@ -82,12 +90,20 @@ namespace TandisWebApp.Services
                 var clean = new PanelSettings
                 {
                     DeskCards = Clean(input?.DeskCards),
-                    DeskPrint = Clean(input?.DeskPrint)
+                    DeskPrint = Clean(input?.DeskPrint),
+                    // اگر مقدار ارسال نشود، مقدار ذخیره‌شدهٔ قبلی حفظ می‌شود
+                    UserSessionSeconds = ClampSeconds(input?.UserSessionSeconds ?? Get().UserSessionSeconds)
                 };
 
                 Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
                 File.WriteAllText(_path, JsonSerializer.Serialize(clean, JsonOptions));
             }
+        }
+
+        public static int ClampSeconds(int value)
+        {
+            if (value <= 0) return DefaultUserSessionSeconds;
+            return Math.Clamp(value, MinUserSessionSeconds, MaxUserSessionSeconds);
         }
 
         /// <summary>فقط کلیدهای شناخته‌شده و بدون تکرار</summary>

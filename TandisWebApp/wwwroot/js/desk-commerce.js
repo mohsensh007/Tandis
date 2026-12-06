@@ -56,26 +56,194 @@
     }
 
     /* ------------------------------------------------------------
-       اطلاعات پرداخت: کد ملی/رمز عضو (اختیاری) و نام مهمان
+       اطلاعات پرداخت: کد ملی/رمز عضو — در نشست فعال از خود نشست
        ------------------------------------------------------------ */
+    function deskSession() {
+        return (window.DeskSession && window.DeskSession.get()) || null;
+    }
+
     function payCreds() {
         var nc = (byId('dkPayNational') ? byId('dkPayNational').value : '').trim();
         var pw = (byId('dkPayPassword') ? byId('dkPayPassword').value : '');
-        var name = (byId('dkPayGuest') ? byId('dkPayGuest').value : '').trim();
-        return {
-            nc: nc.replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
-                   .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
-                   .replace(/\D/g, ''),
-            pw: pw,
-            name: name
-        };
+        nc = nc.replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+               .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+               .replace(/\D/g, '');
+
+        // ✅ تشکیل نشست فعال: عضوی که روی میز باز است انتخاب‌شده است
+        var s = deskSession();
+        if (!nc && s) nc = s.nationalCode;
+
+        return { nc: nc, pw: pw, name: (s && s.fullName) || '' };
     }
 
     function clearPayCreds() {
-        ['dkPayNational', 'dkPayPassword', 'dkPayGuest'].forEach(function (id) {
+        ['dkPayNational', 'dkPayPassword'].forEach(function (id) {
             var el = byId(id);
             if (el) el.value = '';
         });
+    }
+
+    /* ------------------------------------------------------------
+       ورود به فروشگاه / بوفه / خدمات: عضو یا مهمان
+       - نشست فعال → هیچ گزینهٔ مهمانی نشان داده نمی‌شود
+       - مهمان → فقط کارت‌خوان، بدون کیف پول
+       ------------------------------------------------------------ */
+    var entryMode = 'member';   // member | guest
+    var entryDone = false;
+    var openTextDefault = null;
+
+    function guestMode() { return entryMode === 'guest'; }
+
+    function normalizeNc(value) {
+        return String(value || '')
+            .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+            .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+            .replace(/\D/g, '');
+    }
+
+    function guestName() {
+        var f = (byId('dkGuestFirst') ? byId('dkGuestFirst').value : '').trim();
+        var l = (byId('dkGuestLast') ? byId('dkGuestLast').value : '').trim();
+        return (f + ' ' + l).trim();
+    }
+
+    function partyName() {
+        var s = deskSession();
+        if (s && s.fullName) return s.fullName;
+        if (!s && guestMode()) return guestName();
+        return '';
+    }
+
+    function entryModal() { return byId('dkEntry'); }
+
+    function openEntry() {
+        if (!entryModal()) return;
+        if (deskSession()) return;                 // ✅ نشست فعال: ورود نمی‌پرسیم
+        entryModal().classList.add('open');
+        var nc = byId('dkEntryNational');
+        if (nc) setTimeout(function () { nc.focus(); }, 160);
+    }
+
+    function closeEntry() {
+        if (entryModal()) entryModal().classList.remove('open');
+    }
+
+    function applyEntryMode() {
+        var session = deskSession();
+        var guest = !session && guestMode();
+
+        // ✅ لایهٔ نشست فقط برای عضو؛ در حالت مهمان باز نمی‌شود
+        var stripBox = document.querySelector('.dk-open-strip');
+        if (stripBox) stripBox.style.display = session ? 'none' : '';
+
+        // کیف پول فقط برای عضو؛ مهمان فقط با کارت‌خوان
+        var wallet = byId('dkPayWalletOption');
+        if (wallet) wallet.style.display = guest ? 'none' : '';
+
+        var help = byId('dkPayMethodHelp');
+        if (help) {
+            help.textContent = guest
+                ? 'خرید مهمان فقط با دستگاه کارت‌خوان انجام می‌شود.'
+                : 'روش پرداخت را انتخاب کنید.';
+        }
+
+        var strip = byId('dkOpenText');
+        if (strip) {
+            strip.innerHTML = guest
+                ? 'خرید <b>مهمان</b>: پرداخت فقط با دستگاه کارت‌خوان انجام می‌شود و کیف پول فعال نیست. نام و نام خانوادگی مهمان کمتر ضروری است، ولی اگر وارد کنید روی فیش چاپ می‌شود.'
+                : (openTextDefault || strip.innerHTML);
+        }
+    }
+
+    function entryAsMember() {
+        var note = byId('dkEntryNote');
+        var nc = normalizeNc(byId('dkEntryNational') ? byId('dkEntryNational').value : '');
+        var pw = byId('dkEntryPassword') ? byId('dkEntryPassword').value : '';
+
+        if (nc.length !== 10) {
+            if (note) note.textContent = 'کد ملی ۱۰ رقمی را وارد کنید.';
+            if (byId('dkEntryNational')) byId('dkEntryNational').focus();
+            return;
+        }
+        if (!pw) {
+            if (note) note.textContent = 'رمز عبور عضو را وارد کنید.';
+            if (byId('dkEntryPassword')) byId('dkEntryPassword').focus();
+            return;
+        }
+
+        if (note) note.textContent = 'در حال بررسی عضو…';
+        api('/api/Desk/Commerce/VerifyMember', { nationalCode: nc, password: pw }).then(function (res) {
+            if (!res || !res.success) {
+                if (note) note.textContent = (res && res.message) || 'کد ملی یا رمز صحیح نیست';
+                return;
+            }
+            if (window.DeskSession) window.DeskSession.refresh();
+            window.location.reload();
+        }).catch(function () {
+            if (note) note.textContent = 'اتصال به سرور برقرار نشد';
+        });
+    }
+
+    function entryAsGuest() {
+        entryMode = 'guest';
+        entryDone = true;
+        // ✅ حالت مهمان فقط در همین صفحه؛ با رفتن به صفحهٔ دیگر دوباره پرسیده می‌شود
+        if (window.DeskSession && window.DeskSession.suppress) window.DeskSession.suppress(true);
+        closeEntry();
+        applyEntryMode();
+        toast('ورود به عنوان مهمان — پرداخت فقط با کارت‌خوان');
+    }
+
+    function guestNameModal() { return byId('dkGuestName'); }
+
+    function openGuestName() {
+        if (!guestNameModal()) { payWithPos(); return; }
+        var note = byId('dkGuestNote');
+        if (note) note.textContent = '';
+        guestNameModal().classList.add('open');
+        var first = byId('dkGuestFirst');
+        if (first) setTimeout(function () { first.focus(); }, 140);
+    }
+
+    function initEntry() {
+        var t = byId('dkOpenText');
+        if (t) openTextDefault = t.innerHTML;
+
+        if (entryModal()) {
+            byId('dkEntryGo').addEventListener('click', entryAsMember);
+            byId('dkEntryGuest').addEventListener('click', entryAsGuest);
+            var pw = byId('dkEntryPassword');
+            if (pw) pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') entryAsMember(); });
+        }
+
+        var gm = guestNameModal();
+        if (gm) {
+            byId('dkGuestGo').addEventListener('click', function () {
+                gm.classList.remove('open');
+                payWithPos();
+            });
+            var back = byId('dkGuestBack');
+            if (back) back.addEventListener('click', function () { gm.classList.remove('open'); });
+            gm.addEventListener('click', function (e) { if (e.target === gm) gm.classList.remove('open'); });
+        }
+
+        // ✅ وضعیت نشست را قبل از نمایش گزینهٔ مهمان می‌پرسیم
+        fetch('/api/Desk/MemberSession', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}'
+        }).then(function (r) { return r.json(); }).then(function (r) {
+            var active = !!(r && r.success && r.active);
+            if (active) entryMode = 'member';
+            applyEntryMode();
+            if (active || ctx.memberID > 0 || guestMode()) { entryDone = true; return; }
+            if (entryDone) return;
+            entryDone = true;
+            openEntry();
+        }).catch(function () { applyEntryMode(); });
+
+        if (window.DeskSession) window.DeskSession.onChange(function () { applyEntryMode(); });
     }
 
     /* ------------------------------------------------------------
@@ -90,25 +258,45 @@
         payState = { amount: amount, credit: onCredit, pos: onPosConfirm, posPrepare: onPosPrepare, busy: false, receipt: receipt || null };
         byId('dkPayTitle').textContent = title || 'پرداخت';
         byId('dkPayAmount').textContent = money(amount);
-        byId('dkPayNote').textContent = '';
+        payNote('');
+        showPayStep('method');
         payModal().classList.add('open');
-        var nc = byId('dkPayNational');
-        if (nc) setTimeout(function () { nc.focus(); }, 120);
+        var first = byId('dkPayPos');
+        if (first) setTimeout(function () { first.focus(); }, 120);
     }
 
     function closePay() {
         payModal().classList.remove('open');
         if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
         setPayBusy(false);
+        showPayStep('method');
         var posBtn = byId('dkPayPos');
-        if (posBtn) posBtn.innerHTML = '<i class="bi bi-credit-card-2-front"></i> پرداخت با کارت‌خوان';
+        if (posBtn) posBtn.disabled = false;
+        var cancelBtn = byId('dkPayCancel');
+        if (cancelBtn) cancelBtn.textContent = 'انصراف';
+    }
+
+    function showPayStep(step) {
+        [].forEach.call(document.querySelectorAll('.dk-pay-step'), function (el) {
+            var on = el.getAttribute('data-pay-step') === step;
+            if (on) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
+        });
+    }
+
+    function payNote(text) {
+        ['dkPayNote', 'dkPayWalletNote'].forEach(function (id) {
+            var el = byId(id);
+            if (el) el.textContent = text || '';
+        });
     }
 
     function setPayBusy(busy, note) {
         payState.busy = busy;
-        byId('dkPayCredit').disabled = busy;
-        byId('dkPayPos').disabled = busy;
-        if (note !== undefined) byId('dkPayNote').textContent = note || '';
+        ['dkPayCredit', 'dkPayPos', 'dkPayWalletOption', 'dkPayBack', 'dkPayCancel'].forEach(function (id) {
+            var el = byId(id);
+            if (el) el.disabled = busy;
+        });
+        if (note !== undefined) payNote(note);
     }
 
     function payWithCredit() {
@@ -116,22 +304,23 @@
 
         var creds = payCreds();
         if (creds.nc.length !== 10) {
-            byId('dkPayNote').textContent = 'برای پرداخت از اعتبار، کد ملی ۱۰ رقمی عضو را وارد کنید.';
+            payNote('برای پرداخت از کیف پول، کد ملی ۱۰ رقمی عضو را وارد کنید.');
             if (byId('dkPayNational')) byId('dkPayNational').focus();
             return;
         }
-        if (!creds.pw) {
-            byId('dkPayNote').textContent = 'رمز عبور عضو را وارد کنید.';
+        var session = deskSession();
+        if (!creds.pw && !(session && creds.nc === session.nationalCode)) {
+            payNote('رمز عبور عضو را وارد کنید.');
             if (byId('dkPayPassword')) byId('dkPayPassword').focus();
             return;
         }
 
-        setPayBusy(true, 'در حال تأیید هویت عضو و ثبت خرید از اعتبار…');
+        setPayBusy(true, 'در حال تأیید هویت عضو و ثبت خرید از کیف پول…');
         payState.credit().then(function (res) {
             setPayBusy(false);
             if (!res || !res.success) {
                 toast((res && res.message) || 'خرید انجام نشد', true);
-                byId('dkPayNote').textContent = (res && res.message) || '';
+                payNote((res && res.message) || '');
                 return;
             }
             closePay();
@@ -149,7 +338,7 @@
             if (!res || !res.success) {
                 setPayBusy(false);
                 toast((res && res.message) || 'ارسال به کارت‌خوان ناموفق بود', true);
-                byId('dkPayNote').textContent = (res && res.message) || '';
+                payNote((res && res.message) || '');
                 return;
             }
             if (res.paymentPending && res.posTxnId) {
@@ -168,8 +357,12 @@
     function waitForCard(txnId) {
         var tries = 0;
         setPayBusy(true, 'مبلغ روی کارت‌خوان ارسال شد؛ منتظر کشیدن کارت…');
-        byId('dkPayPos').disabled = false;
-        byId('dkPayPos').textContent = 'انصراف از پرداخت';
+        byId('dkPayPos').disabled = true;
+        var cancelBtn = byId('dkPayCancel');
+        if (cancelBtn) {
+            cancelBtn.textContent = 'انصراف از پرداخت';
+            cancelBtn.disabled = false;
+        }
 
         function poll() {
             fetch('/api/Desk/Status?txnId=' + txnId, { credentials: 'include' })
@@ -177,7 +370,7 @@
                 .then(function (res) {
                     var st = (res && res.data) || {};
                     if (st.status === 'success') {
-                        byId('dkPayNote').textContent = 'پرداخت تأیید شد؛ در حال ثبت خرید…';
+                        payNote('پرداخت تأیید شد؛ در حال ثبت خرید…');
                         payState.pos(txnId).then(function (c) {
                             if (!c || !c.success) {
                                 toast((c && c.message) || 'ثبت خرید ناموفق بود', true);
@@ -191,13 +384,13 @@
                     }
                     if (st.status === 'failed' || st.status === 'expired' || st.status === 'canceled') {
                         setPayBusy(false);
-                        byId('dkPayNote').textContent = 'پرداخت انجام نشد: ' + (st.message || st.status);
+                        payNote('پرداخت انجام نشد: ' + (st.message || st.status));
                         toast('پرداخت ناموفق بود', true);
                         return;
                     }
                     if (++tries > 120) {
                         setPayBusy(false);
-                        byId('dkPayNote').textContent = 'زمان انتظار پرداخت تمام شد';
+                        payNote('زمان انتظار پرداخت تمام شد');
                         return;
                     }
                     pollTimer = setTimeout(poll, 2500);
@@ -234,6 +427,16 @@
 
     function openPosAuth() {
         if (!posAuthModal()) { payWithPos(); return; }
+
+        // ✅ نشست فعال: کد ملی و رمز از نشست گرفته می‌شود
+        var session = deskSession();
+        if (session) {
+            if (byId('dkPayNational')) byId('dkPayNational').value = session.nationalCode;
+            if (byId('dkPayPassword')) byId('dkPayPassword').value = '';
+            payWithPos();
+            return;
+        }
+
         var nc = byId('dkPosNational');
         var pw = byId('dkPosPassword');
         var note = byId('dkPosAuthNote');
@@ -248,27 +451,20 @@
         if (posAuthModal()) posAuthModal().classList.remove('open');
     }
 
-    function posAuthSubmit(asGuest) {
+    function posAuthSubmit() {
         var note = byId('dkPosAuthNote');
         var ncEl = byId('dkPosNational');
         var pwEl = byId('dkPosPassword');
         var nc = (ncEl ? ncEl.value : '').replace(/\D/g, '');
         var pw = pwEl ? pwEl.value : '';
-
-        if (asGuest) {
-            if (byId('dkPayNational')) byId('dkPayNational').value = '';
-            if (byId('dkPayPassword')) byId('dkPayPassword').value = '';
-            closePosAuth();
-            payWithPos();
-            return;
-        }
+        var session = deskSession();
 
         if (nc.length !== 10) {
-            if (note) note.textContent = 'کد ملی ۱۰ رقمی عضو را وارد کنید یا «ادامه به‌عنوان مهمان» را بزنید.';
+            if (note) note.textContent = 'کد ملی ۱۰ رقمی عضو را وارد کنید.';
             if (ncEl) ncEl.focus();
             return;
         }
-        if (!pw) {
+        if (!pw && !(session && nc === session.nationalCode)) {
             if (note) note.textContent = 'رمز عبور عضو را وارد کنید.';
             if (pwEl) pwEl.focus();
             return;
@@ -291,7 +487,7 @@
 
     function initPayModal() {
         if (!payModal()) return;
-        byId('dkPayCredit').addEventListener('click', payWithCredit);
+        // مرحلهٔ ۱: کارت‌خوان — همان مسیر قبلی POS
         byId('dkPayPos').addEventListener('click', function () {
             if (pollTimer) {
                 clearTimeout(pollTimer); pollTimer = null;
@@ -299,30 +495,40 @@
                 closePay();
                 return;
             }
+            // ✅ مهمان: بدون کد ملی و رمز، فقط ارسال مبلغ به کارت‌خوان
+            if (guestMode() && !deskSession()) { openGuestName(); return; }
             openPosAuth();
         });
+
+        // مرحلهٔ ۱: کیف پول — رفتن به صفحهٔ نام کاربری و رمز
+        var walletOption = byId('dkPayWalletOption');
+        if (walletOption) walletOption.addEventListener('click', function () {
+            payNote('');
+            // ✅ نشست فعال: کسر از کیف پول بدون پرسیدن کد ملی و رمز
+            if (deskSession()) { payWithCredit(); return; }
+            showPayStep('wallet');
+            var nc = byId('dkPayNational');
+            if (nc) setTimeout(function () { nc.focus(); }, 80);
+        });
+
+        var backBtn = byId('dkPayBack');
+        if (backBtn) backBtn.addEventListener('click', function () {
+            // مقادیر واردشده حفظ می‌شوند و فقط مرحله عوض می‌شود
+            payNote('');
+            showPayStep('method');
+            var pos = byId('dkPayPos');
+            if (pos) pos.focus();
+        });
+
+        byId('dkPayCredit').addEventListener('click', payWithCredit);
         byId('dkPayCancel').addEventListener('click', closePay);
 
         if (posAuthModal()) {
-            byId('dkPosAuthGo').addEventListener('click', function () { posAuthSubmit(false); });
-            byId('dkPosAuthGuest').addEventListener('click', function () { posAuthSubmit(true); });
-            byId('dkPosAuthCancel').addEventListener('click', closePosAuth);
+            byId('dkPosAuthGo').addEventListener('click', function () { posAuthSubmit(); });
+            // بازگشت به صفحهٔ انتخاب روش پرداخت (بدون از دست رفتن مرحله)
+            var posBack = byId('dkPosAuthBack');
+            if (posBack) posBack.addEventListener('click', closePosAuth);
             posAuthModal().addEventListener('click', function (e) { if (e.target === posAuthModal()) closePosAuth(); });
-        }
-
-        // ✅ خروج خودکار از پروفایل عضو پس از ۱ دقیقه بی‌کاری
-        if (ctx.memberID) {
-            var lastAct = Date.now();
-            ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'wheel', 'scroll'].forEach(function (ev) {
-                document.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true });
-            });
-            setInterval(function () {
-                if (payModal().classList.contains('open') || (posAuthModal() && posAuthModal().classList.contains('open'))) { lastAct = Date.now(); return; }
-                if (Date.now() - lastAct < 60000) return;
-                var url = new URL(window.location.href);
-                url.searchParams.delete('member');
-                window.location.replace(url.toString());
-            }, 5000);
         }
     }
 
@@ -488,7 +694,7 @@
                 memberID: ctx.memberID,
                 nationalCode: creds.nc || null,
                 password: creds.pw || null,
-                guestName: creds.name || null,
+                guestName: guestName() || null,
                 items: items,
                 isBuffet: state.isBuffet,
                 method: method,
@@ -499,7 +705,7 @@
         function receiptFor(method) {
             return {
                 title: state.isBuffet ? 'فاکتور بوفه' : 'فاکتور فروشگاه',
-                party: payCreds().name || null,
+                party: partyName() || null,
                 rows: state.basket.map(function (i) {
                     return { name: i.name, qty: i.count, amount: i.unitPrice * i.count };
                 }),
@@ -551,7 +757,7 @@
         function receiptFor(method) {
             return {
                 title: 'رسید دریافت خدمات',
-                party: payCreds().name || null,
+                party: partyName() || null,
                 rows: [{ name: name || 'خدمت', qty: 1, amount: amount }],
                 total: amount,
                 paymentMethod: method,
@@ -567,7 +773,7 @@
                 serviceID: id,
                 nationalCode: creds.nc || null,
                 password: creds.pw || null,
-                guestName: creds.name || null,
+                guestName: guestName() || null,
                 method: method,
                 posTxnId: posTxnId || null
             };
@@ -593,6 +799,7 @@
 
     if (!root) return;
 
+    initEntry();
     initPayModal();
 
     if (ctx.isService) {

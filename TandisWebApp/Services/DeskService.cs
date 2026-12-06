@@ -373,7 +373,7 @@ namespace TandisWebApp.Services
                         UserID = deskUserID,
                         FullName = "فروش بلیت (میز خدمات)",
                         IsPos = true,
-                        PosID = _pos.ConfiguredPosId,
+                        PosID = _pos.EffectivePosId,
                         TicketDesc = qty > 1 ? $"خرید {qty} بلیت از میز خدمات" : "خرید از میز خدمات",
                         ShiftID = shiftID,
                         CreationDate = _helper.GetToday(),
@@ -648,6 +648,23 @@ VALUES ({member.MemberID}, {sanse.SportSanseID}, {sanse.MembershipTypeID}, 1, 1,
             ).FirstOrDefaultAsync();
 
             return row == null ? null : await BuildMemberCardAsync(row.m, row.p);
+        }
+
+        /// <summary>عکس عضو (برای لایهٔ نشست میز خدمات)</summary>
+        public async Task<byte[]?> GetMemberImageAsync(int memberID)
+        {
+            if (memberID <= 0) return null;
+
+            var row = await (
+                from m in _db.Gen_Members
+                join p in _db.Gen_Persons on m.PersonID equals p.PersonID
+                where m.MemberID == memberID
+                select new { p.PersonImage, p.ThumbnailImage }
+            ).FirstOrDefaultAsync();
+
+            if (row == null) return null;
+            if (row.PersonImage != null && row.PersonImage.Length > 0) return row.PersonImage;
+            return (row.ThumbnailImage != null && row.ThumbnailImage.Length > 0) ? row.ThumbnailImage : null;
         }
 
         private async Task<DeskMemberDto> BuildMemberCardAsync(Models.Gen_Member m, Models.Gen_Person p)

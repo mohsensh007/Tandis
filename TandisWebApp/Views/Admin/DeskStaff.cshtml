@@ -1,0 +1,375 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "دسترسی پرسنل میز خدمات";
+}
+
+<style>
+    .ds-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .ds-title {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 900;
+        color: var(--g-text);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ds-title i { color: var(--g-primary); }
+
+    .ds-sub {
+        margin: 4px 0 0;
+        font-size: .78rem;
+        color: var(--g-muted);
+        line-height: 1.8;
+    }
+
+    .ds-layout {
+        display: grid;
+        grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+    }
+
+    .ds-panel {
+        border-radius: 18px;
+        border: 1px solid color-mix(in srgb, var(--g-text) 12%, transparent);
+        background: var(--g-card-solid);
+        padding: 12px;
+    }
+
+    .ds-panel-title {
+        font-size: .8rem;
+        font-weight: 800;
+        color: var(--g-text);
+        margin: 0 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .ds-staff-list { display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow: auto; }
+
+    .ds-staff {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 9px 11px;
+        border-radius: 12px;
+        border: 1px solid transparent;
+        background: color-mix(in srgb, var(--g-text) 4%, transparent);
+        color: var(--g-text);
+        text-align: right;
+        font-size: .8rem;
+        cursor: pointer;
+        transition: background-color .15s ease, border-color .15s ease;
+    }
+
+    .ds-staff:hover { background: color-mix(in srgb, var(--g-primary) 10%, transparent); }
+
+    .ds-staff.active {
+        border-color: color-mix(in srgb, var(--g-primary) 55%, transparent);
+        background: color-mix(in srgb, var(--g-primary) 14%, transparent);
+    }
+
+    .ds-staff b { display: block; font-weight: 800; font-size: .8rem; }
+    .ds-staff small { display: block; color: var(--g-muted); font-size: .68rem; }
+    .ds-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; flex: 0 0 auto; }
+    .ds-dot.off { background: #9ca3af; }
+
+    .ds-ops {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 8px;
+    }
+
+    .ds-op {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 11px;
+        border-radius: 12px;
+        border: 1px solid color-mix(in srgb, var(--g-text) 12%, transparent);
+        background: color-mix(in srgb, var(--g-text) 3%, transparent);
+        color: var(--g-text);
+        font-size: .78rem;
+    }
+
+    .ds-op-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .ds-op-name i { color: var(--g-primary); }
+
+    .ds-switch { position: relative; width: 38px; height: 21px; flex: 0 0 38px; }
+    .ds-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .ds-switch span {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--g-text) 20%, transparent);
+        transition: background-color .16s ease;
+        pointer-events: none;
+    }
+    .ds-switch span::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,.3);
+        transition: transform .16s ease;
+    }
+    .ds-switch input:checked + span { background: #16a34a; }
+    .ds-switch input:checked + span::after { transform: translateX(-17px); }
+
+    .ds-pos-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px dashed color-mix(in srgb, var(--g-text) 16%, transparent);
+    }
+
+    .ds-pos-row label { font-size: .78rem; font-weight: 800; color: var(--g-text); }
+
+    .ds-pos-row select {
+        min-width: 210px;
+        max-width: 100%;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid color-mix(in srgb, var(--g-text) 20%, transparent);
+        background: var(--g-card-solid);
+        color: var(--g-text);
+        font-size: .8rem;
+    }
+
+    .ds-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+    }
+
+    .ds-save {
+        padding: 9px 22px;
+        border-radius: 12px;
+        border: 0;
+        background: var(--g-primary);
+        color: #fff;
+        font-weight: 800;
+        font-size: .84rem;
+        cursor: pointer;
+    }
+
+    .ds-save:disabled { opacity: .6; cursor: wait; }
+
+    .ds-msg { font-size: .78rem; font-weight: 700; }
+    .ds-msg.ok { color: #15803d; }
+    .ds-msg.err { color: #b91c1c; }
+
+    .ds-empty {
+        padding: 22px;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--g-text) 4%, transparent);
+        color: var(--g-muted);
+        font-size: .82rem;
+        text-align: center;
+    }
+
+    @@media (max-width: 767.98px) {
+        .ds-layout { grid-template-columns: 1fr; }
+        .ds-staff-list { flex-direction: row; overflow-x: auto; max-height: none; }
+        .ds-staff { min-width: 160px; }
+    }
+</style>
+
+<div class="ds-head">
+    <div>
+        <h5 class="ds-title"><i class="bi bi-shield-lock-fill"></i> دسترسی پرسنل میز خدمات</h5>
+        <p class="ds-sub">برای هر کارشناس میز خدمات، عملیات مجاز و دستگاه POS او را مشخص کنید. تغییرات بلافاصله و پس از ورود مجدد نیز پایدار می‌ماند.</p>
+    </div>
+    <a href="/Admin/PanelSettings" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-right"></i> بازگشت</a>
+</div>
+
+<div class="ds-layout">
+    <div class="ds-panel">
+        <h6 class="ds-panel-title"><i class="bi bi-people-fill"></i> کارشناسان میز خدمات</h6>
+        <div class="ds-staff-list" id="dsStaffList">
+            <div class="ds-empty">در حال بارگذاری…</div>
+        </div>
+    </div>
+
+    <div class="ds-panel" id="dsEditor" style="display:none">
+        <h6 class="ds-panel-title"><i class="bi bi-sliders2"></i> دسترسی‌های <span id="dsUserLabel"></span></h6>
+        <div class="ds-ops" id="dsOps"></div>
+
+        <div class="ds-pos-row">
+            <label for="dsPos">دستگاه POS تخصیص‌یافته</label>
+            <select id="dsPos"></select>
+            <span class="ds-msg" id="dsPosHint"></span>
+        </div>
+
+        <div class="ds-actions">
+            <button type="button" class="ds-save" id="dsSave"><i class="bi bi-check2-circle"></i> ذخیره تغییرات</button>
+            <span class="ds-msg" id="dsMsg"></span>
+        </div>
+    </div>
+
+    <div class="ds-empty" id="dsEmpty" style="display:none">کاربر میز خدماتی در سیستم ثبت نشده است.</div>
+</div>
+
+<script>
+    (function () {
+        'use strict';
+
+        var state = { staff: [], operations: [], posDevices: [], selected: null, saving: false };
+        var el = function (id) { return document.getElementById(id); };
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        function getJSON(url, opts) {
+            return fetch(url, Object.assign({ credentials: 'same-origin', headers: { 'Accept': 'application/json' } }, opts || {}))
+                .then(function (r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                });
+        }
+
+        function renderStaff() {
+            var box = el('dsStaffList');
+            if (!state.staff.length) {
+                box.innerHTML = '';
+                el('dsEmpty').style.display = '';
+                return;
+            }
+            el('dsEmpty').style.display = 'none';
+            box.innerHTML = state.staff.map(function (s) {
+                return '<button type="button" class="ds-staff' + (state.selected === s.userID ? ' active' : '') + '" data-id="' + s.userID + '">' +
+                    '<span class="ds-dot' + (s.isActive ? '' : ' off') + '"></span>' +
+                    '<span style="min-width:0"><b>' + esc(s.fullName) + '</b><small>' + esc(s.userName) + '</small></span>' +
+                    '</button>';
+            }).join('');
+
+            box.querySelectorAll('.ds-staff').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    state.selected = Number(b.dataset.id);
+                    renderStaff();
+                    renderEditor();
+                });
+            });
+        }
+
+        function currentStaff() {
+            return state.staff.find(function (s) { return s.userID === state.selected; }) || null;
+        }
+
+        function renderEditor() {
+            var s = currentStaff();
+            if (!s) { el('dsEditor').style.display = 'none'; return; }
+            el('dsEditor').style.display = '';
+            el('dsUserLabel').textContent = s.fullName + ' (' + s.userName + ')';
+
+            var allowed = s.allowedOps || [];
+            el('dsOps').innerHTML = state.operations.map(function (op) {
+                var on = allowed.indexOf(op.key) >= 0;
+                return '<label class="ds-op">' +
+                    '<span class="ds-op-name"><i class="bi bi-' + esc(op.icon) + '"></i>' + esc(op.title) + '</span>' +
+                    '<span class="ds-switch"><input type="checkbox" data-op="' + esc(op.key) + '"' + (on ? ' checked' : '') + ' /><span></span></span>' +
+                    '</label>';
+            }).join('');
+
+            var posSel = el('dsPos');
+            posSel.innerHTML = '<option value="">— بدون تخصیص —</option>' + state.posDevices.map(function (p) {
+                return '<option value="' + p.posID + '">' + esc(p.posName) +
+                    (p.posIPaddrss ? ' (' + esc(p.posIPaddrss) + ')' : '') + '</option>';
+            }).join('');
+            posSel.value = s.posId == null ? '' : String(s.posId);
+            updatePosHint();
+
+            el('dsMsg').textContent = '';
+            el('dsMsg').className = 'ds-msg';
+        }
+
+        function updatePosHint() {
+            var hint = el('dsPosHint');
+            var v = el('dsPos').value;
+            hint.textContent = v ? 'پرداخت‌های این کارشناس فقط روی این دستگاه انجام می‌شود.' : 'بدون POS: پرداخت کارت‌خوان برای این کارشناس مسدود است.';
+            hint.className = 'ds-msg' + (v ? ' ok' : ' err');
+        }
+
+        el('dsPos').addEventListener('change', updatePosHint);
+
+        function load() {
+            getJSON('/api/Admin/DeskStaff')
+                .then(function (res) {
+                    if (!res || !res.success) throw new Error(res && res.message || 'خطا');
+                    state.staff = res.staff || [];
+                    state.operations = res.operations || [];
+                    state.posDevices = res.posDevices || [];
+                    if (!state.selected && state.staff.length) state.selected = state.staff[0].userID;
+                    renderStaff();
+                    renderEditor();
+                })
+                .catch(function (e) {
+                    el('dsStaffList').innerHTML = '<div class="ds-empty">بارگذاری ناموفق بود: ' + esc(e.message) + '</div>';
+                });
+        }
+
+        el('dsSave').addEventListener('click', function () {
+            var s = currentStaff();
+            if (!s || state.saving) return;
+
+            var allowed = [];
+            el('dsOps').querySelectorAll('input[data-op]').forEach(function (i) {
+                if (i.checked) allowed.push(i.dataset.op);
+            });
+            var posVal = el('dsPos').value;
+            var posId = posVal === '' ? null : Number(posVal);
+
+            state.saving = true;
+            this.disabled = true;
+            var msg = el('dsMsg');
+            msg.textContent = 'در حال ذخیره…';
+            msg.className = 'ds-msg';
+
+            getJSON('/api/Admin/DeskStaff/Save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ userId: s.userID, allowedOps: allowed, posId: posId })
+            }).then(function (res) {
+                if (!res.success) throw new Error(res.message || 'ذخیره ناموفق بود');
+                s.allowedOps = allowed;
+                s.posId = posId;
+                s.isDefault = false;
+                msg.textContent = res.message || 'ذخیره شد';
+                msg.className = 'ds-msg ok';
+            }).catch(function (e) {
+                msg.textContent = e.message || 'ذخیره ناموفق بود';
+                msg.className = 'ds-msg err';
+            }).finally(function () {
+                state.saving = false;
+                el('dsSave').disabled = false;
+            });
+        });
+
+        load();
+    })();
+</script>

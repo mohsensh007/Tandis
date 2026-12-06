@@ -25,16 +25,20 @@
     <a href="/Home" class="mpl-back-pill"><i class="bi bi-arrow-right"></i> داشبورد</a>
 </div>
 
-<!-- ===== ✅ کارت «تحلیل بدن» — کنار برنامه تمرینی ===== -->
-<a href="/BodyAnalysis" class="mpl-card mb-3" style="border-color:color-mix(in srgb, var(--g-primary) 40%, transparent);">
-    <div class="mpl-head" style="background:linear-gradient(135deg,var(--g-primary) 0%,var(--g-primary) 100%);">
-        <div class="flex-grow-1" style="min-width:0">
-            <div class="mpl-coach"><i class="bi bi-clipboard2-data-fill me-1"></i> تحلیل بدن من</div>
-            <div class="mpl-period"><i class="bi bi-graph-up me-1"></i> BMI، کالری روزانه، پروتئین، وزن هدف و نمودار تغییرات</div>
+<!-- ===== ✅ کارت «تحلیل بدن» — موقتاً غیرفعال ===== -->
+@* برای فعال‌سازی مجدد: Helpers/AppFeatures.cs → BodyAnalysisEnabled = true *@
+@if (TandisWebApp.Helpers.AppFeatures.BodyAnalysisEnabled)
+{
+    <a href="/BodyAnalysis" class="mpl-card mb-3" style="border-color:color-mix(in srgb, var(--g-primary) 40%, transparent);">
+        <div class="mpl-head" style="background:linear-gradient(135deg,var(--g-primary) 0%,var(--g-primary) 100%);">
+            <div class="flex-grow-1" style="min-width:0">
+                <div class="mpl-coach"><i class="bi bi-clipboard2-data-fill me-1"></i> تحلیل بدن من</div>
+                <div class="mpl-period"><i class="bi bi-graph-up me-1"></i> BMI، کالری روزانه، پروتئین، وزن هدف و نمودار تغییرات</div>
+            </div>
+            <i class="bi bi-arrow-left" style="font-size:1.2rem;"></i>
         </div>
-        <i class="bi bi-arrow-left" style="font-size:1.2rem;"></i>
-    </div>
-</a>
+    </a>
+}
 
 @if (Model.Count == 0)
 {

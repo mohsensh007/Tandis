@@ -1,0 +1,1664 @@
+/* ============================================================================
+   TANDIS BLUE — GLOBAL DESIGN SYSTEM
+   ----------------------------------------------------------------------------
+   Loaded LAST in every shell (member, coach, admin, desk, login, QR).
+   It re-maps the existing --g-* token layer to the new blue identity and
+   normalises shared components so all panels share one visual language.
+
+   Layer model (each layer stays distinguishable in both themes):
+     L0  app background      -> --g-bg          (soft blue-grey / near-black)
+     L1  primary card        -> --g-card        (translucent white / navy)
+     L2  nested surface      -> --g-nested      (tinted, inset highlight)
+     L3  floating surface    -> --g-card-solid  (modal, dropdown, toast)
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 1. TOKENS */
+:root {
+    /* Core palette — Bold Blue / Light Blue / Soft White / Jet Black */
+    --g-bg: #EDF2F9;
+    --g-bg-deep: #E4EBF6;
+    --g-surface-solid: #F4F7FC;
+    --g-nested-solid: #DFE7F3;
+    --g-primary: #1E46BB;
+    --g-text: #0F1B2D;
+
+    --g-main: rgba(248, 250, 253, .84);
+    --g-card: rgba(255, 255, 255, .88);
+    --g-nested: rgba(223, 231, 243, .62);
+    --g-main-solid: #F7F9FD;
+    --g-card-solid: #FFFFFF;
+    --g-nested-solid-fallback: #E4EAF4;
+
+    --g-border: rgba(23, 45, 88, .14);
+    --g-border-soft: rgba(23, 45, 88, .085);
+    --g-border-strong: rgba(23, 45, 88, .26);
+
+    --g-text-soft: rgba(15, 27, 45, .80);
+    --g-muted: rgba(15, 27, 45, .62);
+    --g-primary-soft: rgba(30, 70, 187, .10);
+    --g-primary-hover: rgba(30, 70, 187, .16);
+    --g-primary-action: #1E46BB;
+    --g-primary-text: #FFFFFF;
+    --g-on-primary: #FFFFFF;
+    --g-highlight: rgba(255, 255, 255, .72);
+
+    --g-input: #FFFFFF;
+    --g-track: rgba(223, 231, 243, .88);
+    --g-backdrop: rgba(11, 20, 36, .42);
+    --g-control-border: #63768F;
+
+    --g-shadow: 0 1px 2px rgba(15, 27, 45, .05), 0 14px 30px -20px rgba(15, 27, 45, .30);
+    --g-shadow-lg: 0 2px 4px rgba(15, 27, 45, .05), 0 32px 64px -34px rgba(15, 27, 45, .38);
+    --g-inset: inset 0 1px 0 rgba(255, 255, 255, .92);
+
+    /* Extended blue scale + semantic status colours */
+    --ds-blue-50: #EEF3FE;
+    --ds-blue-100: #DCE7FD;
+    --ds-blue-200: #B9CFFA;
+    --ds-blue-300: #8FB2F5;
+    --ds-blue-400: #67BAF4;
+    --ds-blue-500: #2C56CC;
+    --ds-blue-600: #1E46BB;
+    --ds-blue-700: #17379A;
+    --ds-blue-800: #122C7A;
+    --ds-blue-ink: #0B1730;
+
+    --ds-success: #0B7A52;
+    --ds-success-bg: rgba(11, 122, 82, .10);
+    --ds-success-border: rgba(11, 122, 82, .26);
+    --ds-danger: #B42318;
+    --ds-danger-bg: rgba(180, 35, 24, .09);
+    --ds-danger-border: rgba(180, 35, 24, .24);
+    --ds-warning: #8A5A00;
+    --ds-warning-bg: rgba(245, 158, 11, .14);
+    --ds-warning-border: rgba(180, 120, 0, .26);
+    --ds-info: var(--g-primary);
+    --ds-info-bg: var(--g-primary-soft);
+
+    /* Shape, spacing, motion, icon scale */
+    --ds-radius-xs: 8px;
+    --ds-radius-sm: 10px;
+    --ds-radius-md: 12px;
+    --ds-radius-lg: 18px;
+    --ds-radius-xl: 22px;
+    --ds-radius-pill: 999px;
+    --ds-space-1: 4px;
+    --ds-space-2: 8px;
+    --ds-space-3: 12px;
+    --ds-space-4: 16px;
+    --ds-space-5: 24px;
+    --ds-icon-sm: 1rem;
+    --ds-icon-md: 1.25rem;
+    --ds-ease: cubic-bezier(.22, .61, .36, 1);
+    --ds-dur: 180ms;
+    --ds-primary-hover: #17379A;
+    --ds-primary-active: #122C7A;
+    --ds-ring: 0 0 0 3px rgba(30, 70, 187, .22);
+    --ds-surface-1: #FFFFFF;
+    --ds-surface-2: #F1F5FB;
+    --ds-surface-3: #E6EDF7;
+
+    /* Bootstrap bridge */
+    --bs-primary: #1E46BB;
+    --bs-primary-rgb: 30, 70, 187;
+    --bs-body-color: #0F1B2D;
+    --bs-body-bg: #EDF2F9;
+    --bs-emphasis-color: #0F1B2D;
+    --bs-heading-color: #0F1B2D;
+    --bs-secondary-color: rgba(15, 27, 45, .62);
+    --bs-secondary-bg: #F1F5FB;
+    --bs-tertiary-bg: #E6EDF7;
+    --bs-border-color: rgba(23, 45, 88, .14);
+    --bs-link-color: #1E46BB;
+    --bs-link-hover-color: #17379A;
+    --bs-success: #0B7A52;
+    --bs-danger: #B42318;
+    --bs-warning: #8A5A00;
+    --bs-info: #1E46BB;
+
+    /* Legacy --tn-* bridge: site.css maps these to surfaces; re-point them
+       at the semantic tokens so legacy headers/tables stay readable. */
+    --tn-deep: var(--g-bg);
+    --tn-navy: var(--g-surface-solid);
+    --tn-slate: var(--g-primary);
+    --tn-sky: var(--g-primary);
+    --tn-amber: var(--g-primary);
+    --tn-glass: var(--g-card);
+    --tn-glass-deep: var(--g-card-solid);
+    --tn-border: var(--g-border);
+    --tn-text: var(--g-text);
+    --tn-muted: var(--g-muted);
+
+    /* Legacy palette bridge (login + old components) */
+    --lu-darkest: #0F1B2D;
+    --lu-dark: #1E46BB;
+    --lu-light: #DFE7F3;
+    --lu-navy: #0B1730;
+    --lu-text: #0F1B2D;
+    --lu-muted: rgba(15, 27, 45, .62);
+    --lu-glass-text: #0F1B2D;
+    --lu-glass-border: rgba(23, 45, 88, .14);
+    --lu-glass-shadow: var(--g-shadow);
+    --lu-line: rgba(23, 45, 88, .12);
+    --lu-cyan: #1E46BB;
+    --lu-teal: #1E46BB;
+    --lu-steel: #DFE7F3;
+    --lu-deep: #0B1730;
+
+    color-scheme: light;
+}
+
+html[data-theme="dark"] {
+    --g-bg: #0B0F16;
+    --g-bg-deep: #070A10;
+    --g-surface-solid: #111826;
+    --g-nested-solid: #1B2537;
+    --g-primary: #67BAF4;
+    --g-text: #E9EFF9;
+
+    --g-main: rgba(17, 24, 38, .84);
+    --g-card: rgba(21, 30, 45, .86);
+    --g-nested: rgba(30, 42, 62, .72);
+    --g-main-solid: #111826;
+    --g-card-solid: #151E2D;
+    --g-nested-solid-fallback: #1B2537;
+
+    --g-border: rgba(110, 160, 220, .20);
+    --g-border-soft: rgba(110, 160, 220, .115);
+    --g-border-strong: rgba(110, 160, 220, .34);
+
+    --g-text-soft: rgba(233, 239, 249, .82);
+    --g-muted: rgba(233, 239, 249, .62);
+    --g-primary-soft: rgba(103, 186, 244, .13);
+    --g-primary-hover: rgba(103, 186, 244, .20);
+    --g-primary-action: #67BAF4;
+    --g-primary-text: #06121F;
+    --g-on-primary: #06121F;
+    --g-highlight: rgba(255, 255, 255, .05);
+
+    --g-input: rgba(10, 16, 26, .74);
+    --g-track: rgba(27, 37, 55, .92);
+    --g-backdrop: rgba(4, 8, 14, .74);
+    --g-control-border: #46617F;
+
+    --g-shadow: 0 1px 2px rgba(0, 0, 0, .50), 0 18px 40px -24px rgba(0, 0, 0, .92);
+    --g-shadow-lg: 0 2px 6px rgba(0, 0, 0, .50), 0 38px 74px -36px rgba(0, 0, 0, .96);
+    --g-inset: inset 0 1px 0 rgba(255, 255, 255, .06);
+
+    --ds-success: #4ADE9B;
+    --ds-success-bg: rgba(74, 222, 155, .12);
+    --ds-success-border: rgba(74, 222, 155, .28);
+    --ds-danger: #FCA5A5;
+    --ds-danger-bg: rgba(248, 113, 113, .13);
+    --ds-danger-border: rgba(248, 113, 113, .30);
+    --ds-warning: #FBBF24;
+    --ds-warning-bg: rgba(251, 191, 36, .13);
+    --ds-warning-border: rgba(251, 191, 36, .30);
+
+    --ds-primary-hover: #8ECDF9;
+    --ds-primary-active: #A9D9FB;
+    --ds-ring: 0 0 0 3px rgba(103, 186, 244, .26);
+    --ds-surface-1: #151E2D;
+    --ds-surface-2: #1B2537;
+    --ds-surface-3: #222E43;
+
+    --bs-primary: #67BAF4;
+    --bs-primary-rgb: 103, 186, 244;
+    --bs-body-color: #E9EFF9;
+    --bs-body-bg: #0B0F16;
+    --bs-emphasis-color: #E9EFF9;
+    --bs-heading-color: #E9EFF9;
+    --bs-secondary-color: rgba(233, 239, 249, .62);
+    --bs-secondary-bg: #1B2537;
+    --bs-tertiary-bg: #222E43;
+    --bs-border-color: rgba(110, 160, 220, .20);
+    --bs-link-color: #67BAF4;
+    --bs-link-hover-color: #A9D9FB;
+    --bs-success: #4ADE9B;
+    --bs-danger: #FCA5A5;
+    --bs-warning: #FBBF24;
+    --bs-info: #67BAF4;
+
+    --lu-darkest: #E9EFF9;
+    --lu-dark: #111826;
+    --lu-light: #1B2537;
+    --lu-navy: #0B0F16;
+    --lu-text: #E9EFF9;
+    --lu-muted: rgba(233, 239, 249, .62);
+    --lu-glass-text: #E9EFF9;
+    --lu-glass-border: rgba(110, 160, 220, .20);
+    --lu-glass-shadow: var(--g-shadow);
+    --lu-line: rgba(110, 160, 220, .16);
+    --lu-cyan: #67BAF4;
+    --lu-teal: #67BAF4;
+    --lu-steel: #1B2537;
+    --lu-deep: #0B0F16;
+
+    color-scheme: dark;
+}
+
+/* ------------------------------------------------------------- 2. BASE / TYPE */
+html[data-theme],
+html[data-theme] body {
+    background-color: var(--g-bg) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) {
+    background-image: none !important;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+html[data-theme] ::selection {
+    background: var(--g-primary);
+    color: var(--g-on-primary);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
+    color: var(--g-text) !important;
+    font-weight: 800;
+    letter-spacing: -.2px;
+    line-height: 1.45;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) p {
+    color: var(--g-text);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.text-muted, .text-secondary, .text-white-50, small, .form-text, .sub, .subtitle, .desc, .hint) {
+    color: var(--g-muted) !important;
+    -webkit-text-fill-color: var(--g-muted);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link):not(.desk-item):not(.bn-item):not(.cbn-item) {
+    color: var(--g-primary);
+    text-underline-offset: 3px;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) a:not(.btn):hover {
+    color: var(--g-primary);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) hr {
+    border-color: var(--g-border-soft) !important;
+    opacity: 1;
+}
+
+/* Keyboard focus — one visible ring everywhere */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--g-primary) !important;
+    outline-offset: 2px !important;
+    border-radius: var(--ds-radius-xs);
+}
+
+/* ------------------------------------------------------------ 3. SCROLLBARS */
+html[data-theme] {
+    scrollbar-color: color-mix(in srgb, var(--g-primary) 42%, transparent) transparent;
+    scrollbar-width: thin;
+}
+
+html[data-theme] ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+html[data-theme] ::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+html[data-theme] ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--g-primary) 38%, var(--g-track));
+    border: 2px solid transparent;
+    border-radius: var(--ds-radius-pill);
+    background-clip: padding-box;
+}
+
+html[data-theme] ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--g-primary) 58%, var(--g-track));
+    background-clip: padding-box;
+}
+
+/* ------------------------------------------------------- 4. SURFACE LAYERS */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .card, .glass, .glass-card, .glass-surface, .purple-style, .panel, .tile, .widget, .box, .surface,
+    .dash-card, .sanse-card, .session-card, .stat-card, .stats-card, .kpi, .metric-card,
+    .info-card, .section-card, .content-card, .table-card, .form-card, .auth-card, .login-card, .list-card,
+    .chart-card, .chart-box, .ath-card, .ath-stat, .ba-card, .ba-chart-box,
+    .msg-card, .msg-body-box, .note-box, .pe-card, .pe-item-card, .rep-card, .trf-card, .stu-panel,
+    .nav-card, .day-select-box, .empty-state, .att-cal-panel, .att-stats, .session-stats, .ath-stats,
+    .cf-card, .report-card, .admin-report-slide, .rgh-stat, .mpl-card, .mpl-stat, .pg-card,
+    .member-reports-card, .member-report-state, .sum-ring-wrap, .mp-info, .mp-day, .mp-empty, .mp-entry,
+    .admin-setting-card, .ch-main-card, .ch-share-card, .ch-side-card,
+    .coach-banner, .coach-card, .cstat-card, .cc-card, .cs-card, .sd-card, .sd-box,
+    .ms-card, .ch-box, .ch-form-card, .cm-filter, .cm-card, .cm-box, .pd-info, .pd-day,
+    .desk-card, .dc-card, .shift-banner, .sb-card,
+    .commerce-panel, .commerce-card, .commerce-product-card, .product-card, .service-card,
+    .member-card, .profile-card, .ticket-card, .plan-card, .rc-card, .admin-report-card, .admin-report-item, .qr-card
+) {
+    background-color: var(--g-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border) !important;
+    border-radius: var(--ds-radius-lg) !important;
+    box-shadow: var(--g-shadow), var(--g-inset) !important;
+    color: var(--g-text) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.08);
+    backdrop-filter: blur(14px) saturate(1.08);
+}
+
+/* L2 — nested surfaces: tinted, flat, inset highlight */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .nested, .inner-card, .sub-card, .money-cell, .list-group-item,
+    .card-header, .card-footer, .panel-header, .panel-footer, .modal-header, .modal-footer,
+    .grad-header, .card-head-purple, .coach-card-head, .sd-box-head, .cm-box-head, .stu-head,
+    .ch-main-head, .rc-head, .admin-report-all-header, .panel-head,
+    .admin-report-grid, .report-grid, .settings-grid, .mp-list, .mpf-bar, .mp-day-head,
+    .ch-chart-wrap, .desk-grid, .desk-list, .stu-grid, .pg-list, .cm-grid, .cs-grid, .ms-grid,
+    .ba-grid, .ath-grid, .pe-grid, .commerce-category-panel, .commerce-cart-panel,
+    .rec-panel, .ss-confirm-panel, .bd-panel, .done-info-box, .face-status-box, .renew-info-box,
+    .sent-table-wrap, .inside-table-wrap, .mp-ex, .desk-item, .ath-stat-row, .msg-item,
+    .mp-combo, .mp-tech, .mp-note, .mp-tech-drop, .txn-row,
+    .dk-member-inner, .dk-open-inner, .dk-chosen, .dk-member, .dk-note, .qr-box, .bd-tile,
+    .rules-box, .rules-card, .bd-rules
+) {
+    background-color: var(--g-nested-solid) !important;
+    background-image: none !important;
+    border-color: var(--g-border-soft) !important;
+    box-shadow: var(--g-inset) !important;
+    color: var(--g-text) !important;
+}
+
+/* A card inside a card sits one visible step lower */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.card, .panel, .glass-card, .purple-style) :is(.card, .panel, .glass-card, .inner-card, .sub-card) {
+    background-color: var(--g-nested-solid) !important;
+    background-image: none !important;
+    border-color: var(--g-border-soft) !important;
+    box-shadow: var(--g-inset) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.card, .panel) :is(.card, .panel) :is(.card, .panel, .inner-card) {
+    background-color: color-mix(in srgb, var(--g-nested-solid) 46%, var(--g-card-solid)) !important;
+    box-shadow: var(--g-inset) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.card-body, .card > .card-body, .panel-body, .modal-body) {
+    background: transparent !important;
+    border-color: var(--g-border-soft) !important;
+    box-shadow: none !important;
+    color: var(--g-text) !important;
+}
+
+/* Cards that are clickable get a restrained lift */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .stat-card, .dash-card, .sanse-card, .session-card, .ath-card, .pe-card, .rep-card,
+    .pg-card, .report-card, .admin-report-slide, .mp-entry, .admin-setting-card,
+    .ch-main-card, .ch-share-card, .ch-side-card, .cc-card, .cs-card, .ms-card,
+    .cstat-card, .sd-card, .cm-card, .pd-info, .desk-card, .commerce-product-card
+):hover {
+    border-color: var(--g-border-strong) !important;
+    box-shadow: var(--g-shadow-lg), var(--g-inset) !important;
+}
+
+/* --------------------------------------------------------------- 5. BUTTONS */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .btn {
+    --bs-btn-border-radius: var(--ds-radius-md);
+    border-radius: var(--ds-radius-md) !important;
+    font-weight: 700;
+    letter-spacing: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    line-height: 1.5;
+    transition: background-color var(--ds-dur) var(--ds-ease),
+                border-color var(--ds-dur) var(--ds-ease),
+                color var(--ds-dur) var(--ds-ease),
+                box-shadow var(--ds-dur) var(--ds-ease),
+                transform var(--ds-dur) var(--ds-ease);
+}
+
+/* Primary / filled action buttons — solid, one blue, no gradient */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-primary, .btn-fill, .btn-solid, .btn-purple, .btn-gradient, .btn-blue-action, .btn-purple-main,
+    .btn-grad-purple, .pe-save-btn, .pg-edit-btn, .pg-new-btn, .cm-apply, .combo-add-btn, .pe-add-btn,
+    .commerce-add, .commerce-buy, .btn-buy-basket, .dk-pay-btn.btn-primary, .qr-btn.primary
+) {
+    background: var(--g-primary-action) !important;
+    background-image: none !important;
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    border: 1px solid color-mix(in srgb, var(--g-primary-action) 88%, var(--g-text)) !important;
+    border-radius: var(--ds-radius-md) !important;
+    box-shadow: 0 1px 2px rgba(9, 20, 40, .16), 0 10px 22px -14px color-mix(in srgb, var(--g-primary) 75%, transparent), var(--g-inset) !important;
+    font-weight: 750;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-primary, .btn-fill, .btn-solid, .btn-purple, .btn-gradient, .btn-blue-action, .btn-purple-main,
+    .btn-grad-purple, .pe-save-btn, .pg-edit-btn, .pg-new-btn, .cm-apply, .combo-add-btn, .pe-add-btn,
+    .commerce-add, .commerce-buy, .btn-buy-basket
+) :is(i, span, svg) {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-primary, .btn-fill, .btn-solid, .btn-purple, .btn-gradient, .btn-blue-action, .btn-purple-main,
+    .btn-grad-purple, .pe-save-btn, .pg-edit-btn, .pg-new-btn, .cm-apply, .pe-add-btn,
+    .commerce-add, .commerce-buy, .btn-buy-basket
+):hover {
+    background: var(--ds-primary-hover) !important;
+    background-image: none !important;
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    border-color: var(--ds-primary-hover) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(9, 20, 40, .18), 0 16px 28px -16px color-mix(in srgb, var(--g-primary) 80%, transparent) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-primary, .btn-fill, .btn-solid, .btn-blue-action, .commerce-buy, .commerce-add
+):active {
+    background: var(--ds-primary-active) !important;
+    transform: none;
+    box-shadow: inset 0 2px 4px rgba(9, 20, 40, .25) !important;
+}
+
+/* Secondary / ghost / outline — quiet surface, readable text */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-secondary, .btn-light, .btn-outline, .btn-outline-primary, .btn-outline-secondary, .btn-outline-light,
+    .btn-ghost, .btn-glass, .btn-back-glass, .btn-logout-glass, .btn-key-glass, .btn-all-menu,
+    .cm-back-pill, .coach-back-pill, .mp-back-pill, .pd-back-pill, .btn-back-glass,
+    .pg-view-btn, .pg-del-btn, .class-btn, .cm-month, .dk-pay-btn.btn-glass, .dk-back,
+    .theme-toggle, .desk-user, .qr-btn, .bd-cal-btn, .att-cal-btn, .rp-btn, .ba-btn, .ba-chip, .ba-id-chip
+) {
+    background: var(--g-nested) !important;
+    background-image: none !important;
+    color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text) !important;
+    border: 1px solid var(--g-border) !important;
+    border-radius: var(--ds-radius-md) !important;
+    box-shadow: var(--g-inset) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-secondary, .btn-light, .btn-outline-primary, .btn-outline-secondary, .btn-ghost, .btn-glass,
+    .btn-back-glass, .btn-logout-glass, .btn-key-glass, .dk-back, .theme-toggle, .qr-btn,
+    .cm-back-pill, .coach-back-pill, .rp-btn
+):hover {
+    background: var(--g-primary-soft) !important;
+    color: var(--g-primary) !important;
+    -webkit-text-fill-color: var(--g-primary) !important;
+    border-color: color-mix(in srgb, var(--g-primary) 40%, transparent) !important;
+}
+
+/* Status buttons */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn-danger, .pg-del-btn.danger) {
+    background: var(--ds-danger) !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1px solid color-mix(in srgb, var(--ds-danger) 82%, #000) !important;
+    box-shadow: 0 8px 18px -14px color-mix(in srgb, var(--ds-danger) 80%, transparent) !important;
+}
+
+html[data-theme="dark"] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn-danger, .pg-del-btn.danger) {
+    color: #2A0A0A !important;
+    -webkit-text-fill-color: #2A0A0A !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn-success) {
+    background: var(--ds-success) !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1px solid color-mix(in srgb, var(--ds-success) 82%, #000) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn-warning) {
+    background: var(--ds-warning) !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1px solid color-mix(in srgb, var(--ds-warning) 82%, #000) !important;
+}
+
+html[data-theme="dark"] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn-success, .btn-warning) {
+    color: #06121F !important;
+    -webkit-text-fill-color: #06121F !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn-link) {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--g-primary) !important;
+    box-shadow: none !important;
+}
+
+/* Disabled — same shape, clearly inert */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn, button, .dk-btn, .dk-pay-btn):disabled,
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn, button, .dk-btn, .dk-pay-btn).disabled {
+    background: var(--g-nested-solid-fallback) !important;
+    background-image: none !important;
+    color: var(--g-muted) !important;
+    -webkit-text-fill-color: var(--g-muted);
+    border-color: var(--g-border-soft) !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    cursor: not-allowed;
+}
+
+/* -------------------------------------------------------------- 6. FORMS */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=submit]):not([type=button]):not([type=hidden]),
+    select, textarea, .form-control, .form-select, .select2-selection
+) {
+    background: var(--g-input) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-control-border) !important;
+    border-radius: var(--ds-radius-md) !important;
+    color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text);
+    box-shadow: inset 0 1px 2px rgba(15, 27, 45, .05) !important;
+    transition: border-color var(--ds-dur) var(--ds-ease), box-shadow var(--ds-dur) var(--ds-ease), background-color var(--ds-dur) var(--ds-ease);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(input, select, textarea, .form-control, .form-select, .select2-selection):focus {
+    background: var(--g-surface-solid) !important;
+    color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text);
+    border-color: var(--g-primary) !important;
+    box-shadow: var(--ds-ring) !important;
+    outline: none !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(input, textarea, .form-control)::placeholder {
+    color: var(--g-muted) !important;
+    -webkit-text-fill-color: var(--g-muted);
+    opacity: 1 !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(option, optgroup) {
+    background: var(--g-surface-solid) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(label, .form-label, .control-label, legend) {
+    color: var(--g-text-soft) !important;
+    font-weight: 600;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.input-group-text, .form-check-input, .form-range) {
+    background-color: var(--g-input) !important;
+    color: var(--g-text) !important;
+    border-color: var(--g-border) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(input[type=checkbox], input[type=radio]) {
+    accent-color: var(--g-primary);
+    border-color: var(--g-control-border) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .form-check-input:checked {
+    background-color: var(--g-primary) !important;
+    border-color: var(--g-primary) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(input, select, textarea, .form-control, .form-select):disabled {
+    background: var(--g-nested-solid-fallback) !important;
+    color: var(--g-muted) !important;
+    -webkit-text-fill-color: var(--g-muted);
+    border-color: var(--g-border-soft) !important;
+    opacity: 1;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .form-control.is-invalid,
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .was-validated .form-control:invalid {
+    border-color: var(--ds-danger) !important;
+    box-shadow: 0 0 0 3px var(--ds-danger-bg) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .invalid-feedback,
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .text-danger {
+    color: var(--ds-danger) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .valid-feedback {
+    color: var(--ds-success) !important;
+}
+
+/* ------------------------------------------------------------- 7. TABLES */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.table-responsive, .sent-table-wrap, .inside-table-wrap) {
+    border-radius: var(--ds-radius-md);
+    border: 1px solid var(--g-border-soft);
+    overflow: auto;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .table {
+    --bs-table-color: var(--g-text);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--g-border-soft);
+    --bs-table-striped-bg: var(--g-primary-soft);
+    --bs-table-striped-color: var(--g-text);
+    --bs-table-hover-bg: var(--g-primary-soft);
+    --bs-table-hover-color: var(--g-text);
+    color: var(--g-text) !important;
+    border-color: var(--g-border-soft) !important;
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.table thead th, .ba-table th, table thead th) {
+    background: var(--g-nested) !important;
+    color: var(--g-text) !important;
+    border-color: var(--g-border) !important;
+    font-weight: 750;
+    font-size: .82rem;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.table td, .table th, .ba-table td) {
+    background-color: transparent !important;
+    color: var(--g-text) !important;
+    border-color: var(--g-border-soft) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.table tbody tr:hover > *, .table-striped tbody tr:nth-of-type(odd) > *) {
+    background: var(--g-primary-soft) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .table caption {
+    color: var(--g-muted) !important;
+}
+
+/* ------------------------------------------------------- 8. NAVIGATION SHELLS */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .navbar, .admin-top-nav, .coach-top-nav, .site-header, .topbar, .desk-head
+) {
+    background-color: color-mix(in srgb, var(--g-card-solid) 82%, transparent) !important;
+    background-image: none !important;
+    border-color: var(--g-border) !important;
+    box-shadow: 0 10px 30px -24px var(--g-text), var(--g-inset) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(20px) saturate(1.2);
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .admin-bottom-nav, .coach-bottom-nav, .bottom-nav, .purple-style.bottom-nav
+) {
+    background-color: color-mix(in srgb, var(--g-card-solid) 84%, transparent) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border) !important;
+    box-shadow: 0 20px 44px -26px var(--g-text), var(--g-inset) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(20px) saturate(1.2);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .nav-link, .dropdown-item, .list-group-item, .menu-item, .side-link, .bn-item, .cbn-item, .abn-item
+) {
+    color: var(--g-text-soft) !important;
+    border-radius: var(--ds-radius-sm);
+    transition: background-color var(--ds-dur) var(--ds-ease), color var(--ds-dur) var(--ds-ease);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.nav-link, .dropdown-item, .bn-item, .cbn-item, .abn-item):hover {
+    background: var(--g-primary-soft) !important;
+    color: var(--g-primary) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .nav-link.active, .nav-link.nav-active, .bn-item.bn-active, .cbn-item.cbn-active, .abn-item.abn-active,
+    .dropdown-item.active, .list-group-item.active, .bottom-nav a.active, .nav-item.active > .nav-link,
+    .menu-item.active, .side-item.active
+) {
+    background: var(--g-primary-soft) !important;
+    color: var(--g-primary) !important;
+    border-color: color-mix(in srgb, var(--g-primary) 26%, transparent) !important;
+    font-weight: 750;
+}
+
+/* Member shell header: same glass, no layered gradients */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2) .navbar.mh2 {
+    background-color: color-mix(in srgb, var(--g-card-solid) 84%, transparent) !important;
+    background-image: none !important;
+    border-bottom: 1px solid var(--g-border) !important;
+    box-shadow: 0 14px 34px -28px var(--g-text), var(--g-inset) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2) :is(.mh2-logo-wrap, .mh2-bio, .mh2-club) {
+    background-image: none !important;
+    background-color: var(--g-nested-solid) !important;
+    border: 1px solid var(--g-border) !important;
+    box-shadow: var(--g-inset) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2) .navbar.mh2 {
+    border-color: var(--g-border) !important;
+}
+
+/* -------------------------------------------------------------- 9. MODALS */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .modal-content {
+    background-color: color-mix(in srgb, var(--g-card-solid) 94%, transparent) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border) !important;
+    border-radius: var(--ds-radius-xl) !important;
+    box-shadow: var(--g-shadow-lg), var(--g-inset) !important;
+    color: var(--g-text) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(1.15);
+    backdrop-filter: blur(24px) saturate(1.15);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .modal-content :is(.modal-header, .modal-footer) {
+    background: transparent !important;
+    border-color: var(--g-border-soft) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .modal-title {
+    color: var(--g-text) !important;
+    font-weight: 800;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .modal-backdrop {
+    background-color: var(--g-backdrop) !important;
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .modal-backdrop.show {
+    opacity: 1 !important;
+}
+
+html[data-theme="dark"] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn-close, .modal-header .btn-close) {
+    filter: invert(1) grayscale(1) brightness(1.8);
+    opacity: .7;
+}
+
+/* Member logout dialog keeps its own class but follows the system */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2) .logout-modal {
+    background-color: color-mix(in srgb, var(--g-card-solid) 94%, transparent) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border) !important;
+    border-radius: var(--ds-radius-xl) !important;
+    box-shadow: var(--g-shadow-lg), var(--g-inset) !important;
+    color: var(--g-text) !important;
+}
+
+/* --------------------------------------------------- 10. FLOATING / POPUPS */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .dropdown-menu, .offcanvas, .popover, .tooltip-inner, .ch-tooltip, .dk-box
+) {
+    background-color: color-mix(in srgb, var(--g-card-solid) 96%, transparent) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border) !important;
+    border-radius: var(--ds-radius-md) !important;
+    box-shadow: var(--g-shadow-lg) !important;
+    color: var(--g-text) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(1.15);
+    backdrop-filter: blur(24px) saturate(1.15);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .dropdown-item {
+    color: var(--g-text) !important;
+    border-radius: var(--ds-radius-xs);
+    padding-block: 7px;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .dropdown-divider {
+    border-color: var(--g-border-soft) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tooltip-inner {
+    background: var(--g-text) !important;
+    color: var(--g-bg) !important;
+    border-color: transparent !important;
+    font-size: .78rem;
+    box-shadow: var(--g-shadow) !important;
+}
+
+/* -------------------------------------------------------- 11. BADGES / TABS */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .badge, .chip, .pill, .tag, .delta-badge, .ch-pill, .ch-navbtn, .mpf-chip, .mp-badge,
+    .mp-pill, .mp-pill-sm, .mp-type, .mp-day-count, .cb-chip, .cs-count, .pg-badge, .pd-badge,
+    .pd-pill, .pd-pill-sm, .class-pill, .cc-pill, .cs-pill, .pg-pill, .status-badge, .stt,
+    .cm-rev, .cm-new, .ff-chip, .filter-pill, .period-btn, .seg-btn, .rep-tab,
+    .commerce-category-button, .membership-chip, .status-chip
+) {
+    background: var(--g-nested) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border-soft) !important;
+    color: var(--g-text-soft) !important;
+    -webkit-text-fill-color: var(--g-text-soft);
+    border-radius: var(--ds-radius-pill) !important;
+    font-weight: 650;
+    box-shadow: none !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .badge.bg-primary, .badge-primary, .ch-pill.active, .ch-pill.ch-pill-on,
+    .mpf-chip.active, .mpf-chip.mpf-on, .mp-badge.mp-on, .desk-chip button.on,
+    .pill-active, .active-pill, .nav-pill.active, .mp-pill.on, .period-btn.active,
+    .seg-btn.active, .rep-tab.active, .commerce-category-button.active,
+    .nav-tabs .nav-link.active, .tab.active, .tab-btn.active
+) {
+    background: var(--g-primary-soft) !important;
+    color: var(--g-primary) !important;
+    -webkit-text-fill-color: var(--g-primary);
+    border-color: color-mix(in srgb, var(--g-primary) 32%, transparent) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.badge.bg-danger, .badge-debit, .badge-inactive) {
+    background: var(--ds-danger-bg) !important;
+    color: var(--ds-danger) !important;
+    -webkit-text-fill-color: var(--ds-danger);
+    border-color: var(--ds-danger-border) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.badge.bg-success, .badge-credit, .badge-active) {
+    background: var(--ds-success-bg) !important;
+    color: var(--ds-success) !important;
+    -webkit-text-fill-color: var(--ds-success);
+    border-color: var(--ds-success-border) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.badge.bg-warning) {
+    background: var(--ds-warning-bg) !important;
+    color: var(--ds-warning) !important;
+    -webkit-text-fill-color: var(--ds-warning);
+    border-color: var(--ds-warning-border) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.nav-tabs, .tabs, .ch-period, .rep-tabs, .list-group) {
+    background: var(--g-nested) !important;
+    border: 1px solid var(--g-border-soft) !important;
+    border-radius: var(--ds-radius-md) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .nav-tabs .nav-link {
+    border: 0 !important;
+    border-radius: var(--ds-radius-sm) !important;
+    color: var(--g-text-soft) !important;
+    font-weight: 650;
+}
+
+/* ------------------------------------------------- 12. ALERTS / NOTIFICATIONS */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.alert, .toast, .notification, .dk-toast, .app-toast, .bio-notification) {
+    background-color: color-mix(in srgb, var(--g-card-solid) 90%, transparent) !important;
+    background-image: none !important;
+    color: var(--g-text) !important;
+    border: 1px solid var(--g-border) !important;
+    border-radius: var(--ds-radius-md) !important;
+    box-shadow: var(--g-shadow-lg) !important;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .alert-primary {
+    background: var(--g-primary-soft) !important;
+    border-color: color-mix(in srgb, var(--g-primary) 30%, transparent) !important;
+    color: var(--g-primary) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .alert-success {
+    background: var(--ds-success-bg) !important;
+    border-color: var(--ds-success-border) !important;
+    color: var(--ds-success) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .alert-danger {
+    background: var(--ds-danger-bg) !important;
+    border-color: var(--ds-danger-border) !important;
+    color: var(--ds-danger) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .alert-warning {
+    background: var(--ds-warning-bg) !important;
+    border-color: var(--ds-warning-border) !important;
+    color: var(--ds-warning) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.advance-pill, .status-chip) {
+    background: var(--g-primary-soft) !important;
+    color: var(--g-primary) !important;
+    border-color: color-mix(in srgb, var(--g-primary) 26%, transparent) !important;
+}
+
+/* ------------------------------------------- 13. PROGRESS / PAGINATION / ICONS */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .progress {
+    background-color: var(--g-track) !important;
+    border: 1px solid var(--g-border-soft) !important;
+    border-radius: var(--ds-radius-pill) !important;
+    height: 8px;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .progress-bar {
+    background-color: var(--g-primary) !important;
+    background-image: none !important;
+    color: var(--g-on-primary) !important;
+    border-radius: var(--ds-radius-pill) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.page-link, .pagination a) {
+    background: var(--g-nested) !important;
+    color: var(--g-text) !important;
+    border: 1px solid var(--g-border-soft) !important;
+    border-radius: var(--ds-radius-xs) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.page-item.active .page-link, .pagination .active a) {
+    background: var(--g-primary-action) !important;
+    color: var(--g-on-primary) !important;
+    border-color: var(--g-primary-action) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.rc-icon, .asc-icon, .dc-icon, .card-icon, .icon-badge) {
+    background: var(--g-primary-soft) !important;
+    border: 1px solid color-mix(in srgb, var(--g-primary) 24%, transparent) !important;
+    color: var(--g-primary) !important;
+    border-radius: var(--ds-radius-md) !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.spinner-border, .spinner-grow) {
+    color: var(--g-primary);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.empty, .empty-state, .no-data, .commerce-empty, .mp-empty) {
+    color: var(--g-muted) !important;
+    background: var(--g-nested) !important;
+    border: 1px dashed var(--g-border-strong) !important;
+    border-radius: var(--ds-radius-lg) !important;
+    padding: 22px 16px;
+}
+
+/* ------------------------------------------------------- 14. LOGIN / AUTH SHELL */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.login-fullscreen, .login-background) {
+    background-color: var(--g-bg) !important;
+    background-image: none !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.login-glass-card, #authCard, .login-card, .auth-card) {
+    background-color: color-mix(in srgb, var(--g-card-solid) 92%, transparent) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border) !important;
+    border-radius: var(--ds-radius-xl) !important;
+    box-shadow: var(--g-shadow-lg), var(--g-inset) !important;
+    color: var(--g-text) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(1.12);
+    backdrop-filter: blur(24px) saturate(1.12);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.login-glass-card, #authCard) :is(.brand-text, h1, h2, h3, h4, h5, h6, label, p, span) {
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.login-glass-card, #authCard) :is(.text-muted, small, .hint, .sub, .desc) {
+    color: var(--g-muted) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) #changePassForm {
+    background-color: var(--g-nested-solid) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border) !important;
+    border-radius: var(--ds-radius-lg) !important;
+    box-shadow: var(--g-inset) !important;
+}
+
+/* -------------------------------------------------------------- 15. DESK PANEL */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .dk-btn {
+    background: var(--g-primary-action) !important;
+    background-image: none !important;
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    border: 1px solid color-mix(in srgb, var(--g-primary-action) 88%, var(--g-text)) !important;
+    border-radius: var(--ds-radius-md) !important;
+    box-shadow: 0 10px 22px -16px color-mix(in srgb, var(--g-primary) 80%, transparent), var(--g-inset) !important;
+    font-weight: 750;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .dk-btn.ghost {
+    background: var(--g-nested) !important;
+    color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text) !important;
+    border-color: var(--g-border) !important;
+    box-shadow: var(--g-inset) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .dk-btn:hover {
+    background: var(--ds-primary-hover) !important;
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .dk-btn.ghost:hover {
+    background: var(--g-primary-soft) !important;
+    color: var(--g-primary) !important;
+    -webkit-text-fill-color: var(--g-primary) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.dk-modal, .dk-pay-modal, .dk-glass-backdrop) {
+    background-color: var(--g-backdrop) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.dk-box, .dk-pay-box) {
+    background-color: color-mix(in srgb, var(--g-card-solid) 96%, transparent) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border) !important;
+    border-radius: var(--ds-radius-xl) !important;
+    box-shadow: var(--g-shadow-lg), var(--g-inset) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.dk-toast, .desk-card, .dc-card) {
+    background: color-mix(in srgb, var(--g-card-solid) 92%, transparent) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border) !important;
+    color: var(--g-text) !important;
+    box-shadow: var(--g-shadow-lg) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .dk-toast.err {
+    background: color-mix(in srgb, var(--ds-danger) 14%, var(--g-card-solid)) !important;
+    border-color: var(--ds-danger-border) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.dk-note, .dk-member, .dk-chosen, .dk-open-inner, .dk-member-inner) {
+    background-color: var(--g-nested-solid) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border-soft) !important;
+    border-radius: var(--ds-radius-md) !important;
+    color: var(--g-text) !important;
+}
+
+/* ------------------------------------------------------------- 16. QR / MISC */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .qr-box {
+    background-color: var(--g-card-solid) !important;
+    border: 1px solid var(--g-border) !important;
+    border-radius: var(--ds-radius-lg) !important;
+    box-shadow: var(--g-shadow) !important;
+}
+
+/* Legacy gradient headers become flat nested surfaces */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .grad-header, .card-head-purple, .coach-card-head, .coach-banner, .commerce-hero,
+    .admin-report-slide, .ch-main-head, .rc-head, .panel-head
+) {
+    background-color: var(--g-nested-solid) !important;
+    background-image: none !important;
+    border-color: var(--g-border-soft) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.grad-header, .card-head-purple, .coach-card-head) :is(h1, h2, h3, h4, h5, h6, .title, b, strong) {
+    color: var(--g-text) !important;
+}
+
+/* ----------------------------------------------------- 17. RESPONSIVE / MOTION */
+@media (max-width: 575.98px) {
+    html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .modal-dialog {
+        margin: .6rem;
+    }
+
+    html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.card, .panel, .glass-card, .purple-style) {
+        border-radius: var(--ds-radius-md) !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn, .dk-btn, .card, .panel, .glass-card, .nav-link, .dropdown-item) {
+        transition: none !important;
+    }
+}
+
+@media print {
+    html[data-theme],
+    html[data-theme] body {
+        background: #FFFFFF !important;
+        color: #0F1B2D !important;
+    }
+}
+
+/* ------------------------------------------- 18. OUTLINE VARIANTS (final pass) */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-outline-primary, .btn-outline-secondary, .btn-outline-light, .btn-outline-dark
+) {
+    background: transparent !important;
+    background-image: none !important;
+    color: var(--g-primary) !important;
+    -webkit-text-fill-color: var(--g-primary) !important;
+    border: 1px solid color-mix(in srgb, var(--g-primary) 48%, transparent) !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-outline-primary, .btn-outline-secondary, .btn-outline-light, .btn-outline-dark
+):hover {
+    background: var(--g-primary-soft) !important;
+    color: var(--g-primary) !important;
+    -webkit-text-fill-color: var(--g-primary) !important;
+    border-color: var(--g-primary) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-outline-danger, .btn-outline-success, .btn-outline-warning
+) {
+    background: transparent !important;
+    border-color: var(--g-border-strong) !important;
+    box-shadow: none !important;
+}
+
+/* --------------------------------------- 19. FULL-SCREEN MENU / SHEET LAYERS */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.allmenu-panel, .allmenu-header, .pe-modal, .stu-panel) {
+    background-color: color-mix(in srgb, var(--g-card-solid) 96%, transparent) !important;
+    background-image: none !important;
+    border-color: var(--g-border) !important;
+    color: var(--g-text) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.15);
+    backdrop-filter: blur(22px) saturate(1.15);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-backdrop {
+    background-color: color-mix(in srgb, var(--g-text) 34%, transparent) !important;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-item {
+    background-color: var(--g-nested-solid) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-border) !important;
+    color: var(--g-text) !important;
+    border-radius: var(--ds-radius-lg) !important;
+    box-shadow: var(--g-inset) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-item .am-icon {
+    color: var(--g-primary) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.allmenu-close, .dk-x, [aria-label="بستن"]:not(.btn)) {
+    background: var(--g-nested) !important;
+    color: var(--g-text) !important;
+    border: 1px solid var(--g-border) !important;
+    box-shadow: var(--g-inset) !important;
+}
+
+/* ------------------------------------- 20. DASHBOARD SECTION HEADS (solid blue) */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .dash-head, .inside-count, .card-head-purple, .grad-header, .coach-card-head
+) {
+    background: var(--g-primary-action) !important;
+    background-image: none !important;
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    border-color: color-mix(in srgb, var(--g-primary-action) 86%, var(--g-text)) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .dash-head, .inside-count
+) :is(i, span, b, strong, .title, h1, h2, h3, h4, h5, h6) {
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.mc-amount, .ch-delta b) {
+    background: none !important;
+    background-image: none !important;
+    color: var(--g-primary) !important;
+    -webkit-text-fill-color: var(--g-primary) !important;
+}
+
+/* -------------------- 21. HEADER BARS: one solid blue + guaranteed light text */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .dash-head, .ps-head, .admin-report-all-header, .stu-head, .rc-head,
+    .coach-card-head, .sd-box-head, .cm-box-head, .panel-head
+) {
+    background: var(--g-primary-action) !important;
+    background-image: none !important;
+    color: var(--g-on-primary) !important;
+    border-color: color-mix(in srgb, var(--g-primary-action) 86%, var(--g-text)) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .dash-head, .ps-head, .admin-report-all-header, .stu-head, .rc-head,
+    .coach-card-head, .sd-box-head, .cm-box-head, .panel-head
+) :is(
+    h1, h2, h3, h4, h5, h6, .title, b, strong,
+    .dash-title, .dash-sub, .ps-title, .ps-sub,
+    .admin-report-title, .admin-report-label, .admin-report-sub,
+    .rc-title, .rc-desc, .stu-title, .stu-sub, .card-title
+) {
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    opacity: 1 !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .dash-head, .ps-head, .admin-report-all-header, .stu-head, .rc-head,
+    .coach-card-head, .sd-box-head, .cm-box-head, .panel-head
+) :is(.bi, i) {
+    color: var(--g-on-primary) !important;
+}
+
+/* ------------------------------ 22. TAB / SEGMENT CONTROLS (guaranteed contrast) */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .rec-tab, .rep-mode, .rep-tab, .seg-btn, .period-btn, .ch-pill, .ch-navbtn,
+    .mpf-chip, .commerce-category-button, .tf-tab, .ss-tab, .tab-btn
+) {
+    background: var(--g-nested) !important;
+    background-image: none !important;
+    color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text) !important;
+    border: 1px solid var(--g-border-soft) !important;
+    border-radius: var(--ds-radius-pill) !important;
+    font-weight: 650;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .rec-tab.active, .rep-mode.active, .rep-tab.active, .seg-btn.active, .period-btn.active,
+    .ch-pill.active, .mpf-chip.active, .commerce-category-button.active, .tf-tab.active, .ss-tab.active,
+    .rec-tab.rec-tab-on, .rep-mode.rep-mode-on
+) {
+    background: var(--g-primary-action) !important;
+    background-image: none !important;
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    border-color: var(--g-primary-action) !important;
+    box-shadow: 0 8px 18px -14px color-mix(in srgb, var(--g-primary) 80%, transparent) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .rec-tab, .rep-mode, .rep-tab, .seg-btn, .period-btn, .ch-pill
+) :is(i, span, b) {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+/* Count strip is a statistic, not an action: quiet surface, blue figure */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .inside-count {
+    background: var(--g-nested) !important;
+    background-image: none !important;
+    color: var(--g-primary) !important;
+    -webkit-text-fill-color: var(--g-primary) !important;
+    border: 1px solid var(--g-border-soft) !important;
+    box-shadow: var(--g-inset) !important;
+}
+
+/* Text inside the "all reports" overlay header */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    #adminReportAllTitle, .admin-report-all-title, .admin-report-all-header .fw-bold
+) {
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .admin-report-all-close {
+    background: color-mix(in srgb, var(--g-on-primary) 16%, transparent) !important;
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    border: 1px solid color-mix(in srgb, var(--g-on-primary) 28%, transparent) !important;
+}
+
+/* Header sub-labels: cover every panel's own naming */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .dash-head, .ps-head, .admin-report-all-header, .stu-head, .cs-head, .rc-head,
+    .coach-card-head, .sd-box-head, .cm-box-head, .panel-head
+) :is(
+    [class*="head-title"], [class*="head-sub"], [class*="head-label"], [class*="head-count"],
+    .cs-count, .cs-head-title, .cs-head-sub
+) {
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    opacity: 1 !important;
+}
+
+/* Class-students header */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .cs-head {
+    background: var(--g-primary-action) !important;
+    background-image: none !important;
+    color: var(--g-on-primary) !important;
+    border-color: color-mix(in srgb, var(--g-primary-action) 86%, var(--g-text)) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .cs-head :is(
+    [class*="head-title"], [class*="head-sub"], .cs-count, i, .bi
+) {
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    opacity: 1 !important;
+}
+
+/* Coach header bars use their own names (.cs-head-bar / .cm-box-head) */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .cs-head-bar, .cm-box-head, .sd-box-head, .stu-head, .coach-card-head
+) {
+    background: var(--g-primary-action) !important;
+    background-image: none !important;
+    color: var(--g-on-primary) !important;
+    border-color: color-mix(in srgb, var(--g-primary-action) 86%, var(--g-text)) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .cs-head-bar, .cm-box-head, .sd-box-head, .stu-head, .coach-card-head
+) :is(
+    [class$="-title"], [class$="-sub"], [class$="-count"],
+    [class*="head-title"], [class*="head-sub"], [class*="box-count"]
+) {
+    color: var(--g-on-primary) !important;
+    -webkit-text-fill-color: var(--g-on-primary) !important;
+    opacity: 1 !important;
+}
+
+/* Count chips inside blue header bars read as their own surface */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .cs-count, .cm-box-count, .mp-day-count, .admin-report-count
+) {
+    background: var(--g-nested) !important;
+    background-image: none !important;
+    color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text) !important;
+    border: 1px solid var(--g-border-soft) !important;
+    border-radius: var(--ds-radius-pill) !important;
+    opacity: 1 !important;
+}
+
+/* Count chips must keep the surface's own text colour (beats header overrides) */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds):not(#__ds2) :is(
+    .cs-head-bar, .cm-box-head, .sd-box-head, .stu-head, .coach-card-head
+) :is(.cs-count, .cm-box-count, .mp-day-count, .admin-report-count) {
+    background: var(--g-nested) !important;
+    background-image: none !important;
+    color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text) !important;
+    border: 1px solid var(--g-border-soft) !important;
+    opacity: 1 !important;
+}
+
+/* ============================================================================
+   23. FLAT CARDS — NO COLORED GLOW / GRADIENT / LIGHTING
+   Applies to every panel in both themes. Removes gradient fills, radial
+   sheens, colored inner shadows, backdrop lighting and decorative card
+   pseudo-elements. Radius, spacing, typography and neutral shadows remain.
+   ========================================================================== */
+
+/* One semantic card selector, reused for the surface and its pseudo-layers */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .card, .glass, .glass-card, .glass-surface, .purple-style, .panel, .tile, .widget, .box, .surface,
+    .dash-card, .sanse-card, .session-card, .stat-card, .stats-card, .kpi, .metric-card,
+    .info-card, .section-card, .content-card, .table-card, .form-card, .auth-card, .login-card, .list-card,
+    .chart-card, .chart-box, .ath-card, .ath-stat, .ba-card, .ba-chart-box, .ba-metric, .ba-latest-item,
+    .msg-card, .msg-body-box, .note-box, .pe-card, .pe-item-card, .rep-card, .trf-card, .stu-panel,
+    .nav-card, .day-select-box, .empty-state, .att-cal-panel, .att-stats, .session-stats, .ath-stats,
+    .cf-card, .cf-stage, .report-card, .admin-report-slide, .admin-report-item, .rgh-stat,
+    .mpl-card, .mpl-stat, .pg-card, .member-reports-card, .member-report-state, .sum-ring-wrap,
+    .mp-info, .mp-day, .mp-empty, .mp-entry, .home-profile-card, .profile-card,
+    .admin-setting-card, .ch-main-card, .ch-share-card, .ch-side-card,
+    .coach-banner, .coach-card, .cstat-card, .cc-card, .cs-card, .sd-card, .sd-box,
+    .ms-card, .ch-box, .ch-form-card, .cm-filter, .cm-card, .cm-box, .pd-info, .pd-day,
+    .desk-card, .dc-card, .shift-banner, .sb-card,
+    .commerce-panel, .commerce-card, .commerce-product-card, .product-card, .service-card,
+    .member-card, .ticket-card, .plan-card, .rc-card, .admin-report-card, .qr-card, .rules-card
+) {
+    background-color: var(--g-card-solid) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: var(--g-shadow), var(--g-inset) !important;
+}
+
+/* No decorative pseudo-layer may glow inside or behind a card */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .card, .glass, .glass-card, .glass-surface, .purple-style, .panel, .tile, .widget, .box, .surface,
+    .dash-card, .sanse-card, .session-card, .stat-card, .stats-card, .kpi, .metric-card,
+    .info-card, .section-card, .content-card, .table-card, .form-card, .auth-card, .login-card, .list-card,
+    .chart-card, .chart-box, .ath-card, .ath-stat, .ba-card, .ba-chart-box, .ba-metric, .ba-latest-item,
+    .msg-card, .msg-body-box, .note-box, .pe-card, .pe-item-card, .rep-card, .trf-card, .stu-panel,
+    .nav-card, .day-select-box, .empty-state, .att-cal-panel, .att-stats, .session-stats, .ath-stats,
+    .cf-card, .cf-stage, .report-card, .admin-report-slide, .admin-report-item, .rgh-stat,
+    .mpl-card, .mpl-stat, .pg-card, .member-reports-card, .member-report-state, .sum-ring-wrap,
+    .mp-info, .mp-day, .mp-empty, .mp-entry, .home-profile-card, .profile-card,
+    .admin-setting-card, .ch-main-card, .ch-share-card, .ch-side-card,
+    .coach-banner, .coach-card, .cstat-card, .cc-card, .cs-card, .sd-card, .sd-box,
+    .ms-card, .ch-box, .ch-form-card, .cm-filter, .cm-card, .cm-box, .pd-info, .pd-day,
+    .desk-card, .dc-card, .shift-banner, .sb-card,
+    .commerce-panel, .commerce-card, .commerce-product-card, .product-card, .service-card,
+    .member-card, .ticket-card, .plan-card, .rc-card, .admin-report-card, .qr-card, .rules-card
+)::before,
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .card, .glass, .glass-card, .glass-surface, .purple-style, .panel, .tile, .widget, .box, .surface,
+    .dash-card, .sanse-card, .session-card, .stat-card, .stats-card, .kpi, .metric-card,
+    .info-card, .section-card, .content-card, .table-card, .form-card, .auth-card, .login-card, .list-card,
+    .chart-card, .chart-box, .ath-card, .ath-stat, .ba-card, .ba-chart-box, .ba-metric, .ba-latest-item,
+    .msg-card, .msg-body-box, .note-box, .pe-card, .pe-item-card, .rep-card, .trf-card, .stu-panel,
+    .nav-card, .day-select-box, .empty-state, .att-cal-panel, .att-stats, .session-stats, .ath-stats,
+    .cf-card, .cf-stage, .report-card, .admin-report-slide, .admin-report-item, .rgh-stat,
+    .mpl-card, .mpl-stat, .pg-card, .member-reports-card, .member-report-state, .sum-ring-wrap,
+    .mp-info, .mp-day, .mp-empty, .mp-entry, .home-profile-card, .profile-card,
+    .admin-setting-card, .ch-main-card, .ch-share-card, .ch-side-card,
+    .coach-banner, .coach-card, .cstat-card, .cc-card, .cs-card, .sd-card, .sd-box,
+    .ms-card, .ch-box, .ch-form-card, .cm-filter, .cm-card, .cm-box, .pd-info, .pd-day,
+    .desk-card, .dc-card, .shift-banner, .sb-card,
+    .commerce-panel, .commerce-card, .commerce-product-card, .product-card, .service-card,
+    .member-card, .ticket-card, .plan-card, .rc-card, .admin-report-card, .qr-card, .rules-card
+)::after {
+    content: none !important;
+    background: none !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    opacity: 0 !important;
+    border: 0 !important;
+}
+
+/* Nested surfaces inside cards: flat too, no tinted sheen */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .card, .glass-card, .purple-style, .panel, .modal-content
+) :is(
+    .inner-card, .sub-card, .nested, .list-group-item, .card-header, .card-footer,
+    .modal-header, .modal-footer, .panel-header, .panel-footer, .grad-header, .card-head-purple
+) {
+    background-color: var(--g-nested-solid) !important;
+    background-image: none !important;
+    box-shadow: var(--g-inset) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Hover states keep a neutral shadow, never a colored bloom */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .stat-card, .dash-card, .sanse-card, .session-card, .ath-card, .pe-card, .rep-card,
+    .pg-card, .report-card, .admin-report-slide, .mp-entry, .admin-setting-card,
+    .ch-main-card, .ch-share-card, .ch-side-card, .cc-card, .cs-card, .ms-card,
+    .cstat-card, .sd-card, .cm-card, .pd-info, .desk-card, .commerce-product-card
+):hover {
+    box-shadow: var(--g-shadow-lg), var(--g-inset) !important;
+}
+
+/* Modal / sheet surfaces stay solid as well (no colored bloom) */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .modal-content {
+    background-color: var(--g-card-solid) !important;
+    background-image: none !important;
+    box-shadow: var(--g-shadow-lg), var(--g-inset) !important;
+}
+
+/* Auth card, sheets and desk dialogs are cards too */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .login-glass-card, #authCard, .dk-box, .dk-pay-box, .logout-modal, .offcanvas, .pe-modal
+) {
+    background-color: var(--g-card-solid) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: var(--g-shadow-lg), var(--g-inset) !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .login-glass-card, #authCard, .dk-box, .dk-pay-box, .logout-modal, .offcanvas, .pe-modal
+)::before,
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .login-glass-card, #authCard, .dk-box, .dk-pay-box, .logout-modal, .offcanvas, .pe-modal
+)::after {
+    content: none !important;
+    background: none !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    opacity: 0 !important;
+}
+
+/* Inner chart/media holders that carried a tinted gradient */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .donut-wrap, .inside-preview, .chart-wrap, .chart-frame, .gauge-wrap, .meter-wrap,
+    .shift-info-box, .revenue-box, .amount-box, .balance-box, .stat-inner, .kpi-inner
+) {
+    background-color: var(--g-nested-solid) !important;
+    background-image: none !important;
+    box-shadow: var(--g-inset) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .donut-wrap, .inside-preview, .chart-wrap, .chart-frame, .gauge-wrap, .meter-wrap,
+    .shift-info-box, .revenue-box, .amount-box, .balance-box, .stat-inner, .kpi-inner
+)::before,
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .donut-wrap, .inside-preview, .chart-wrap, .chart-frame, .gauge-wrap, .meter-wrap,
+    .shift-info-box, .revenue-box, .amount-box, .balance-box, .stat-inner, .kpi-inner
+)::after {
+    content: none !important;
+    background: none !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    opacity: 0 !important;
+}
+
+/* Admin surfaces that still carried a tinted gradient (tables, filters, rules, settings) */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .st-card, .ps-table, .ps-row, .ps-head-row, .inbox-filters, .mh2-rule,
+    .admin-report-all-panel, .rep-table, .report-table, .filter-bar, .search-bar
+) {
+    background-color: var(--g-card-solid) !important;
+    background-image: none !important;
+    box-shadow: var(--g-inset) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .st-card, .ps-table, .ps-row, .ps-head-row, .inbox-filters, .mh2-rule,
+    .admin-report-all-panel, .rep-table, .report-table, .filter-bar, .search-bar
+)::before,
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .st-card, .ps-table, .ps-row, .ps-head-row, .inbox-filters, .mh2-rule,
+    .admin-report-all-panel, .rep-table, .report-table, .filter-bar, .search-bar
+)::after {
+    content: none !important;
+    background: none !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    opacity: 0 !important;
+}
+
+/* Coach surfaces with tinted gradients */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .class-card, .cmr-card, .cmr-drow, .cmr-total, .cc-schedule, .pg-empty, .cm-empty
+) {
+    background-color: var(--g-card-solid) !important;
+    background-image: none !important;
+    box-shadow: var(--g-inset) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Desk surfaces with tinted gradients */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .dk-commerce-head, .commerce-checkout
+) {
+    background-color: var(--g-card-solid) !important;
+    background-image: none !important;
+    box-shadow: var(--g-inset) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Member card headers, notes, tables and modal heroes: flat surfaces only */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .mpl-head, .att-cal-head, .commerce-panel-head, .commerce-cart-head,
+    .ba-latest-measurement, .ba-note, .ba-help-dialog, .ba-help-head, .ba-table-wrap,
+    .sum-hero, .mpl-empty, .ath-empty, .member-reports-card, .reports-head
+) {
+    background-color: var(--g-nested-solid) !important;
+    background-image: none !important;
+    box-shadow: var(--g-inset) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .mpl-head, .att-cal-head, .commerce-panel-head, .commerce-cart-head,
+    .ba-latest-measurement, .ba-note, .ba-help-dialog, .ba-help-head, .ba-table-wrap,
+    .sum-hero, .mpl-empty, .ath-empty, .member-reports-card, .reports-head
+)::before,
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .mpl-head, .att-cal-head, .commerce-panel-head, .commerce-cart-head,
+    .ba-latest-measurement, .ba-note, .ba-help-dialog, .ba-help-head, .ba-table-wrap,
+    .sum-hero, .mpl-empty, .ath-empty, .member-reports-card, .reports-head
+)::after {
+    content: none !important;
+    background: none !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    opacity: 0 !important;
+}
+
+/* Remaining tinted chips/tiles and gradient title bars */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .cat-item, .sans-card, .renew-info-box, .ba-id-chip, .commerce-category-button,
+    .money-cell, .list-group-item, .transaction-item, .txn-item, .payment-item,
+    .receipt-item, .admin-empty, .ba-empty, .ch-empty, .dt-empty
+) {
+    background-color: var(--g-card-solid) !important;
+    background-image: none !important;
+    box-shadow: var(--g-inset) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .cat-item, .sans-card, .renew-info-box, .ba-id-chip, .commerce-category-button,
+    .money-cell, .list-group-item, .transaction-item, .txn-item, .payment-item,
+    .receipt-item, .admin-empty, .ba-empty, .ch-empty, .dt-empty
+)::before,
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .cat-item, .sans-card, .renew-info-box, .ba-id-chip, .commerce-category-button,
+    .money-cell, .list-group-item, .transaction-item, .txn-item, .payment-item,
+    .receipt-item, .admin-empty, .ba-empty, .ch-empty, .dt-empty
+)::after {
+    content: none !important;
+    background: none !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    opacity: 0 !important;
+}
+
+/* Title bars / dividers keep no colored wash at all */
+html[data-theme] body:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .ba-card-title, .mh2-rule, .card-title, .section-title, .panel-title
+) {
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}

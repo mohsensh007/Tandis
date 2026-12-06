@@ -1,0 +1,146 @@
+/* ============================================================
+   لایهٔ نشست عضو در پنل میز خدمات
+   عکس + نام + کد عضویت + شمارندهٔ دایره‌ای قرمز
+   ============================================================ */
+.dk-session-layer {
+    display: none;
+    align-items: center;
+    gap: 14px;
+    margin: 12px auto 14px;
+    padding: 12px 16px;
+    border-radius: 24px;
+    color: var(--g-text);
+    background-color: color-mix(in srgb, var(--g-card-solid) 62%, transparent);
+    background-image:
+        radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--g-surface-solid) 72%, transparent), transparent 62%),
+        linear-gradient(125deg, color-mix(in srgb, var(--g-primary) 22%, transparent), transparent 62%);
+    border: 1px solid color-mix(in srgb, var(--g-primary) 32%, transparent);
+    box-shadow:
+        0 22px 44px -30px color-mix(in srgb, var(--g-text) 66%, transparent),
+        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 88%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.12);
+    backdrop-filter: blur(16px) saturate(1.12);
+}
+
+.dk-session-layer.show { display: flex; }
+
+.dk-session-photo {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    flex: 0 0 62px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    border: 2px solid color-mix(in srgb, var(--g-primary) 45%, transparent);
+    background: color-mix(in srgb, var(--g-nested-solid) 26%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 70%, transparent);
+}
+
+.dk-session-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dk-session-photo i {
+    font-size: 1.7rem;
+    color: color-mix(in srgb, var(--g-primary) 80%, var(--g-text));
+}
+
+.dk-session-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.dk-session-info b {
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.6;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dk-session-info span {
+    font-size: .75rem;
+    line-height: 1.8;
+    color: color-mix(in srgb, var(--g-text) 76%, transparent);
+    font-variant-numeric: tabular-nums;
+}
+
+.dk-session-timer {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    display: grid;
+    place-items: center;
+}
+
+.dk-session-timer svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.dk-session-ring-bg {
+    fill: none;
+    stroke: color-mix(in srgb, var(--g-text) 16%, transparent);
+    stroke-width: 4;
+}
+
+.dk-session-ring-fg {
+    fill: none;
+    stroke: #e5484d;
+    stroke-width: 4;
+    stroke-linecap: round;
+    transition: stroke-dashoffset .9s linear;
+}
+
+.dk-session-timer b {
+    position: relative;
+    font-size: .88rem;
+    font-weight: 800;
+    color: #e5484d;
+    font-variant-numeric: tabular-nums;
+}
+
+.dk-session-close {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--g-text) 28%, transparent);
+    background: color-mix(in srgb, var(--g-nested-solid) 16%, transparent);
+    color: var(--g-text);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+}
+
+.dk-session-close:hover {
+    border-color: color-mix(in srgb, var(--g-primary) 55%, transparent);
+}
+
+@media (max-width: 575.98px) {
+    .dk-session-layer {
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 20px;
+    }
+
+    .dk-session-photo { width: 50px; height: 50px; flex-basis: 50px; }
+    .dk-session-info b { font-size: .9rem; }
+    .dk-session-info span { font-size: .68rem; }
+    .dk-session-timer { width: 48px; height: 48px; flex-basis: 48px; }
+    .dk-session-timer b { font-size: .78rem; }
+}

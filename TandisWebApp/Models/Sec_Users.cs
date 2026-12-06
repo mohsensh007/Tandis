@@ -12,8 +12,11 @@ namespace TandisWebApp.Models
         public string? UserName { get; set; }
         public string? UPassword { get; set; }
         public bool? IsAdmin { get; set; }     
-        public short? ShiftID { get; set; }    
-        public bool? IsActive { get; set; }    
+        public short? ShiftID { get; set; }
+        public bool? IsActive { get; set; }
+
+        /// <summary>اتصال به شخص (برای نمایش نام کامل پرسنل میز خدمات)</summary>
+        public int? PersonID { get; set; }    
 
        
     }
