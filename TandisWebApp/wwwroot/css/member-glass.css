@@ -1,688 +1,2588 @@
 /* ============================================================
-   member-glass.css — زبان طراحی مشترک همهٔ صفحات پنل عضو
-   همان زبان میز خدمات: کارت سه‌بعدی شیشه‌ای، لایه‌بندی رنگ روی
-   سطح، و جداسازی رنگ متن از پس‌زمینه.
-   فقط روی body.member-ui اثر می‌گذارد؛ ادمین/دسک/ورود دست‌نخورده‌اند.
+   member-glass.css — تنها شیت ظاهر پنل عضو
+   ------------------------------------------------------------
+   مرجع طراحی: «خرید تک جلسه» (کارت‌های سانس روی لایهٔ آبی-خاکستری)
+     • پس‌زمینهٔ آرام آبی-خاکستری (#EDF2F9 / دارک #0B0F16)
+     • کارت‌ها: سطح نزدیک‌به‌سفید با گرادیان عمودی بسیار ملایم،
+       شعاع ۱۸–۲۲، خط مویی روشن، سایهٔ پهن و نرم، هایلایت بالای کارت
+     • شیشه (blur) فقط برای هدر، نوار پایین و مودال/شیت شناور
+     • آبی برند (#1E46BB / #67BAF4) و آیکون‌ها دست‌نخورده
+   فقط body.member-ui را هدف می‌گیرد؛ ادمین/دسک/مربی/ورود دست‌نخورده‌اند.
+   هیچ ته‌رنگ بنفش/صورتی/سرخابی در این فایل نیست.
    ============================================================ */
 
-/* ---------- ۱) پایه: متن همیشه روی سطح خودش خوانا ---------- */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.card, .glass-card, .purple-style, .modal-content, .mpl-card, .mp-day, .ath-card, .ba-card, .ba-chart-box, .ms-card, .commerce-panel, .commerce-cart-panel, .commerce-card, .commerce-product-card) {
+/* ---------------------------------------------------------------- 1) توکن‌ها */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) {
+    --mg-r: 20px;
+    --mg-r-lg: 22px;
+    --mg-r-sm: 14px;
+    --mg-pill: 999px;
+
+    /* سطح کارت = همان کارت «خرید تک جلسه» */
+    --mg-panel: rgba(255, 255, 255, .62);
+    --mg-panel-img: linear-gradient(158deg,
+        rgba(255, 255, 255, .94) 0%,
+        rgba(243, 247, 253, .82) 56%,
+        rgba(228, 237, 248, .76) 100%);
+    --mg-panel-border: rgba(30, 70, 187, .12);
+    --mg-panel-border-hi: rgba(30, 70, 187, .30);
+    --mg-panel-top: rgba(255, 255, 255, .96);
+    --mg-panel-shadow: 0 18px 34px -26px rgba(9, 20, 40, .55), 0 2px 6px -5px rgba(9, 20, 40, .22);
+    --mg-panel-shadow-hi: 0 22px 40px -26px rgba(9, 20, 40, .62), 0 4px 10px -6px rgba(9, 20, 40, .26);
+
+    /* سطح‌های کم‌عمق داخل کارت (ردیف جدول، چیپ، فیلد) */
+    --mg-soft: rgba(30, 70, 187, .055);
+    --mg-soft-hi: rgba(30, 70, 187, .10);
+    --mg-field: rgba(255, 255, 255, .72);
+    --mg-line-soft: rgba(30, 70, 187, .12);
+    --mg-line: rgba(30, 70, 187, .18);
+
+    /* شیشه (فقط هدر / نوار پایین / مودال) */
+    --mg-glass: rgba(255, 255, 255, .52);
+    --mg-glass-img: linear-gradient(158deg, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, .28) 62%, rgba(255, 255, 255, .14) 100%);
+    --mg-glass-line: rgba(255, 255, 255, .72);
+    --mg-glass-shadow: 0 22px 44px -30px rgba(9, 20, 40, .48);
+    --mg-blur: blur(22px) saturate(1.35);
+
+    --mg-muted: rgba(15, 27, 45, .62);
+    --mg-muted-2: rgba(15, 27, 45, .50);
+    --mg-groove: inset 0 1px 0 rgba(255, 255, 255, .9);
+
+    /* آبی برند برای دکمهٔ اصلی (دو تم یک رنگ، متن سفید خوانا) */
+    --mg-action: #1E46BB;
+    --mg-action-hi: #2A56D0;
+    --mg-action-edge: #16358F;
+    --mg-on-action: #FFFFFF;
+}
+
+html[data-theme="dark"] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) {
+    --mg-panel: rgba(255, 255, 255, .055);
+    --mg-panel-img: linear-gradient(158deg,
+        rgba(255, 255, 255, .085) 0%,
+        rgba(255, 255, 255, .035) 58%,
+        rgba(103, 186, 244, .05) 100%);
+    --mg-panel-border: rgba(255, 255, 255, .10);
+    --mg-panel-border-hi: rgba(103, 186, 244, .34);
+    --mg-panel-top: rgba(255, 255, 255, .12);
+    --mg-panel-shadow: 0 18px 34px -24px rgba(0, 0, 0, .9), 0 2px 6px -4px rgba(0, 0, 0, .6);
+    --mg-panel-shadow-hi: 0 22px 42px -22px rgba(0, 0, 0, .95);
+    --mg-soft: rgba(255, 255, 255, .05);
+    --mg-soft-hi: rgba(255, 255, 255, .09);
+    --mg-field: rgba(255, 255, 255, .06);
+    --mg-line-soft: rgba(255, 255, 255, .09);
+    --mg-line: rgba(255, 255, 255, .16);
+    --mg-glass: rgba(16, 24, 38, .55);
+    --mg-glass-img: linear-gradient(158deg, rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, .02) 60%, rgba(255, 255, 255, 0) 100%);
+    --mg-glass-line: rgba(255, 255, 255, .13);
+    --mg-glass-shadow: 0 22px 44px -28px rgba(0, 0, 0, .85);
+    --mg-muted: rgba(233, 239, 249, .68);
+    --mg-muted-2: rgba(233, 239, 249, .52);
+    --mg-groove: inset 0 1px 0 rgba(255, 255, 255, .06);
+    --mg-action: #2B54CC;
+    --mg-action-hi: #3E6BE0;
+    --mg-action-edge: #1E3E9E;
+    --mg-on-action: #FFFFFF;
+}
+
+/* ------------------------------------------------- 2) پس‌زمینهٔ همهٔ صفحات عضو */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) {
+    background-color: #EDF2F9 !important;
+    background-image:
+        radial-gradient(70% 46% at 88% -10%, rgba(30, 70, 187, .07), transparent 64%),
+        linear-gradient(180deg, #F2F6FB 0%, #EDF2F9 52%, #E4EBF5 100%) !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+    color: var(--g-text);
+}
+
+html[data-theme="dark"] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) {
+    background-color: #0B0F16 !important;
+    background-image:
+        radial-gradient(64% 44% at 88% -12%, rgba(103, 186, 244, .09), transparent 66%),
+        linear-gradient(180deg, #0E141C 0%, #0B0F16 54%, #090D13 100%) !important;
+}
+
+/* لایه‌های رنگی پوسته‌های قبلی لازم نیست */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds)::before,
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds)::after {
+    display: none !important;
+    background: none !important;
+}
+
+/* -------------------------------------------------- 3) هدر و نوار پایین (شیشه) */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .navbar.mh2 {
+    background-color: var(--mg-glass) !important;
+    background-image: var(--mg-glass-img) !important;
+    border-bottom: 1px solid var(--mg-line) !important;
+    box-shadow: var(--mg-glass-shadow), inset 0 1px 0 var(--mg-glass-line) !important;
+    -webkit-backdrop-filter: var(--mg-blur) !important;
+    backdrop-filter: var(--mg-blur) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-inner {
+    gap: 8px !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-logo-wrap {
+    width: 46px;
+    height: 46px;
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--mg-line-soft);
+    background: var(--mg-soft);
+    box-shadow: var(--mg-groove);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-logo-wrap .mh2-logo {
+    width: 100%;
+    height: 100%;
+    filter: none;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.mh2-club, .mh2-bio) {
+    border: 1px solid var(--mg-line-soft) !important;
+    border-radius: 14px !important;
+    background-color: var(--mg-soft) !important;
+    background-image: none !important;
+    color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text) !important;
+    box-shadow: var(--mg-groove) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-club {
+    padding: 7px 13px !important;
+    font-weight: 800 !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-bio {
+    width: 44px;
+    height: 44px;
+    transition: transform .2s ease, border-color .2s ease;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-bio:hover {
+    transform: translateY(-1px);
+    border-color: var(--mg-panel-border-hi) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-rule {
+    height: 1px;
+    margin-block: 2px;
+    background: linear-gradient(90deg, transparent, var(--mg-line) 45%, transparent) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-clock {
+    color: var(--mg-muted) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-clock b {
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-dot {
+    background: var(--g-primary) !important;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--g-primary) 55%, transparent) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .bottom-nav {
+    height: 62px;
+    box-sizing: border-box;
+    padding: 6px 8px !important;
+    border-radius: 22px !important;
+    border: 1px solid var(--mg-line) !important;
+    background-color: var(--mg-glass) !important;
+    background-image: var(--mg-glass-img) !important;
+    box-shadow: var(--mg-glass-shadow), inset 0 1px 0 var(--mg-glass-line) !important;
+    -webkit-backdrop-filter: var(--mg-blur) !important;
+    backdrop-filter: var(--mg-blur) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .bottom-nav .bn-item {
+    min-height: 52px;
+    padding: 6px 2px 4px !important;
+    gap: 4px;
+    border-radius: 16px;
+    font-size: .68rem !important;
+    font-weight: 700 !important;
+    color: var(--mg-muted) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .bottom-nav .bn-item .bn-icon {
+    font-size: 1.2rem !important;
+    line-height: 1;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .bottom-nav .bn-item.bn-active {
+    color: var(--g-text) !important;
+    background-color: var(--mg-soft-hi) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .bottom-nav .bn-item.bn-active .bn-icon {
+    color: var(--g-primary) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .logout-modal {
+    border-radius: var(--mg-r-lg) !important;
+    border: 1px solid var(--mg-line) !important;
+    background-color: var(--mg-glass) !important;
+    background-image: var(--mg-glass-img) !important;
+    color: var(--g-text) !important;
+    box-shadow: var(--mg-glass-shadow), inset 0 1px 0 var(--mg-glass-line) !important;
+    -webkit-backdrop-filter: var(--mg-blur) !important;
+    backdrop-filter: var(--mg-blur) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-logout-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto;
+    border-radius: var(--mg-r-sm);
+    background: var(--mg-soft);
+    border: 1px solid var(--mg-line-soft);
+    color: var(--g-primary);
+    font-size: 1.5rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-logout-actions .btn {
+    min-height: 44px;
+    border-radius: var(--mg-r-sm);
+    font-weight: 700;
+}
+
+/* ------------------------------------------- 4) چیدمان پایه و ایمنی اندازه‌ها */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-main {
+    min-width: 0;
+    padding-right: max(14px, env(safe-area-inset-right));
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-main > *,
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-main .row > * {
+    min-width: 0;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn, .btn-close, .bn-item, .coach-back-pill, .btn-back-glass, .mpl-back-pill, .mp-back-pill, .mpf-chip, .rp-btn, .msg-toggle) {
+    min-width: 44px;
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .bi {
+    flex-shrink: 0;
+}
+
+/* ------------------------------------------------------ 5) سطح کارت‌ها (مرجع) */
+/* همهٔ کارت‌های پنل عضو: پنل نزدیک‌به‌سفید با گرادیان عمودی ملایم.
+   شیشه/blur روی کارت‌ها نیست؛ فقط هدر، نوار پایین و مودال شیشه‌اند. */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .card,
+    .glass-card,
+    .member-reports-card,
+    .member-report-state,
+    .commerce-hero,
+    .commerce-panel,
+    .commerce-cart-panel,
+    .commerce-card,
+    .commerce-product-card,
+    .sans-card,
+    .ath-card,
+    .ath-stat,
+    .ath-session-bar,
+    .ath-tip,
+    .ba-card,
+    .ba-latest-item,
+    .ba-chart-box,
+    .ba-note,
+    .ba-chart-toolbar,
+    .mpl-card,
+    .mpl-empty,
+    .ms-card,
+    .profile-card,
+    .trf-card,
+    .rgh-stat,
+    .home-profile-card,
+    .empty-state,
+    .renew-info-box,
+    .note-box,
+    .mp-info,
+    .mp-day,
+    .member-finance-list,
+    .acmb-wrapper
+) {
+    border-radius: var(--mg-r-lg) !important;
+    border: 1px solid var(--mg-panel-border) !important;
+    background-color: var(--mg-panel) !important;
+    background-image: var(--mg-panel-img) !important;
+    box-shadow: var(--mg-panel-shadow), inset 0 1px 0 var(--mg-panel-top) !important;
     color: var(--g-text) !important;
     -webkit-text-fill-color: currentColor;
+    text-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(h1, h2, h3, h4, h5, h6) {
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    text-shadow: 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 45%, transparent);
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.text-muted, .text-white-50, .small.text-muted) {
-    color: color-mix(in srgb, var(--g-text) 70%, transparent) !important;
-    -webkit-text-fill-color: color-mix(in srgb, var(--g-text) 70%, transparent) !important;
-}
-
-/* ---------- ۲) لایهٔ ۲: سطح اصلی کارت‌ها ---------- */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.card, .glass-card, .purple-style, .modal-content) {
-    border-radius: 26px !important;
-    border: 1px solid color-mix(in srgb, var(--g-primary) 30%, transparent) !important;
-    background-color: color-mix(in srgb, var(--g-card-solid) 58%, transparent) !important;
-    background-image:
-        radial-gradient(96% 78% at 16% -20%, color-mix(in srgb, var(--g-surface-solid) 86%, transparent), transparent 62%),
-        radial-gradient(120% 92% at 100% 118%, color-mix(in srgb, var(--g-primary) 30%, transparent), transparent 66%),
-        linear-gradient(158deg,
-            color-mix(in srgb, var(--g-card-solid) 76%, transparent) 0%,
-            color-mix(in srgb, var(--g-nested-solid) 64%, transparent) 58%,
-            color-mix(in srgb, var(--g-primary) 20%, transparent) 100%) !important;
-    box-shadow:
-        0 28px 48px -28px color-mix(in srgb, var(--g-text) 64%, transparent),
-        0 8px 18px -14px color-mix(in srgb, var(--g-text) 40%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 94%, transparent),
-        inset 0 0 0 1px color-mix(in srgb, var(--g-primary) 15%, transparent),
-        inset 0 -22px 34px -28px color-mix(in srgb, var(--g-primary) 72%, transparent) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(1.25) !important;
-    backdrop-filter: blur(20px) saturate(1.25) !important;
-    overflow: hidden;
-}
-
-/* هدر کارت‌ها: نوار رنگی خودش + متن با کنتراست کافی */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.card > .card-header, .glass-card > .card-header, .glass-card > .grad-header, .modal-content > .modal-header, .modal-content > .grad-header, .card-head-purple) {
-    padding: 14px 18px !important;
-    border-bottom: 1px solid color-mix(in srgb, var(--g-primary) 24%, transparent) !important;
+/* لایه‌های داخلی کارت، پس‌زمینهٔ کارت را دوباره نسازند */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .card > .card-body,
+    .card > .purple-style,
+    .glass-card > .card-body,
+    .glass-card > .purple-style,
+    .modal-content > .modal-body,
+    .commerce-panel > .commerce-grid,
+    .commerce-panel > .commerce-category-list,
+    .commerce-cart-panel > .commerce-cart-list,
+    .member-reports-card > .card-body,
+    .member-reports-card > .tab-content,
+    .mpl-head,
+    .mpl-body,
+    .mpl-foot
+) {
     background-color: transparent !important;
-    background-image: linear-gradient(135deg,
-        color-mix(in srgb, var(--g-primary) 42%, transparent),
-        color-mix(in srgb, var(--g-surface-solid) 28%, transparent)) !important;
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    border-radius: 26px 26px 0 0 !important;
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 80%, transparent) !important;
-    font-size: .92rem !important;
-    font-weight: 800 !important;
-    text-shadow: 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 45%, transparent);
+    background-image: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.card > .card-body, .glass-card > .card-body, .modal-content > .modal-body) {
+/* سرتیتر کارت‌ها: خط مویی + هایلایت بالا */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .card > .card-header,
+    .glass-card > .card-header,
+    .grad-header,
+    .mpl-head,
+    .commerce-panel-head,
+    .commerce-cart-head,
+    .member-reports-heading
+) {
+    padding: 16px 18px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--mg-line-soft) !important;
+    border-radius: var(--mg-r-lg) var(--mg-r-lg) 0 0 !important;
     background-color: transparent !important;
     background-image: none !important;
     box-shadow: none !important;
     color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text) !important;
+    font-size: .9rem !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
 }
 
-/* ---------- ۳) لایهٔ ۳: کاشی‌های داخلی ---------- */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(
-    .ath-stat, .mpl-stat, .ba-id-chip, .renew-info-box, .cat-item,
-    .commerce-category-button, .commerce-cart-item, .commerce-card, .commerce-product-card,
-    .mp-day, .ms-card, .coach-item, .note-box, .empty-state
-) {
-    border: 1px solid color-mix(in srgb, var(--g-primary) 26%, transparent) !important;
-    border-radius: 18px !important;
-    background-color: color-mix(in srgb, var(--g-card-solid) 46%, transparent) !important;
-    background-image: linear-gradient(158deg,
-        color-mix(in srgb, var(--g-surface-solid) 34%, transparent) 0%,
-        transparent 62%,
-        color-mix(in srgb, var(--g-primary) 16%, transparent) 100%) !important;
-    box-shadow:
-        0 16px 24px -20px color-mix(in srgb, var(--g-text) 58%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 80%, transparent),
-        inset 0 -12px 18px -16px color-mix(in srgb, var(--g-primary) 65%, transparent) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.card > .card-body, .glass-card > .card-body, .modal-content > .modal-body) {
+    padding: 16px 18px !important;
     color: var(--g-text) !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.commerce-card, .commerce-product-card, .mpl-card, .ms-card, .cat-item) {
-    transition: transform .22s cubic-bezier(.2, .8, .3, 1), box-shadow .22s ease, border-color .22s ease;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.commerce-card, .commerce-product-card, .mpl-card, .ms-card, .cat-item):hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--g-primary) 50%, transparent) !important;
-    box-shadow:
-        0 24px 34px -22px color-mix(in srgb, var(--g-text) 60%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 94%, transparent) !important;
-}
-
-/* آیکون‌های داخل کاشی‌ها: قاب سه‌بعدی */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.commerce-card-icon, .commerce-product-icon, .ath-card-title > i, .ba-card-title > i) {
-    border: 1px solid color-mix(in srgb, var(--g-primary) 32%, transparent) !important;
-    background-color: transparent !important;
-    background-image: linear-gradient(148deg,
-        color-mix(in srgb, var(--g-surface-solid) 94%, transparent),
-        color-mix(in srgb, var(--g-primary) 26%, transparent)) !important;
-    box-shadow:
-        0 10px 18px -12px color-mix(in srgb, var(--g-text) 66%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 100%, transparent),
-        inset 0 -8px 14px -10px color-mix(in srgb, var(--g-primary) 70%, transparent) !important;
-    color: color-mix(in srgb, var(--g-primary) 86%, var(--g-text)) !important;
-}
-
-/* ---------- ۴) فرم‌ها و فیلدها ---------- */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.form-control, .form-select, .ba-input, .ba-select, .commerce-quantity, textarea.form-control) {
-    min-height: 48px;
-    padding: 12px 15px !important;
-    border: 1px solid color-mix(in srgb, var(--g-text) 24%, transparent) !important;
-    border-radius: 14px !important;
-    background-color: color-mix(in srgb, var(--g-nested-solid) 18%, transparent) !important;
-    background-image: linear-gradient(150deg,
-        color-mix(in srgb, var(--g-surface-solid) 26%, transparent),
-        transparent 82%) !important;
+/* ------------------------------------------------------------- 6) تیتر و متن */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(h1, h2, h3, h4, h5, h6) {
     color: var(--g-text) !important;
     -webkit-text-fill-color: var(--g-text) !important;
-    box-shadow:
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 70%, transparent),
-        inset 0 -8px 14px -12px color-mix(in srgb, var(--g-text) 52%, transparent) !important;
-    font-size: .92rem;
-    font-weight: 650;
+    letter-spacing: -.1px;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.form-control, .form-select, .ba-input, .ba-select, textarea.form-control)::placeholder {
-    color: color-mix(in srgb, var(--g-text) 56%, transparent) !important;
-    -webkit-text-fill-color: color-mix(in srgb, var(--g-text) 56%, transparent) !important;
-    opacity: 1 !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.text-muted, .small.text-muted, .text-white-50, .form-text) {
+    color: var(--mg-muted) !important;
+    -webkit-text-fill-color: var(--mg-muted) !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.form-control, .form-select, .ba-input, .ba-select):focus {
-    border-color: color-mix(in srgb, var(--g-primary) 70%, transparent) !important;
-    box-shadow:
-        0 0 0 4px color-mix(in srgb, var(--g-primary) 20%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 80%, transparent) !important;
-    outline: none !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.form-label, .ba-label) {
-    margin-bottom: 7px !important;
-    color: color-mix(in srgb, var(--g-text) 80%, transparent) !important;
-    -webkit-text-fill-color: color-mix(in srgb, var(--g-text) 80%, transparent) !important;
-    font-size: .8rem !important;
-    font-weight: 750 !important;
-}
-
-/* ---------- ۵) دکمه‌ها (برجستگی ۳بعدی) ---------- */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.btn-primary, .btn-success, .btn-warning, .commerce-checkout, .commerce-buy, .commerce-add) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 46px;
-    padding: 11px 18px !important;
-    border: 1px solid color-mix(in srgb, var(--g-text) 30%, transparent) !important;
-    border-radius: 15px !important;
-    background-color: transparent !important;
-    background-image: linear-gradient(135deg,
-        var(--g-primary) 0%,
-        color-mix(in srgb, var(--g-primary) 82%, var(--g-surface-solid)) 54%,
-        color-mix(in srgb, var(--g-surface-solid) 96%, transparent) 100%) !important;
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    font-weight: 800 !important;
-    box-shadow:
-        0 16px 26px -18px color-mix(in srgb, var(--g-text) 62%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 78%, transparent),
-        inset 0 -12px 18px -14px color-mix(in srgb, var(--g-primary) 80%, transparent) !important;
-    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.btn-primary, .btn-success, .btn-warning, .commerce-checkout, .commerce-buy, .commerce-add):hover {
-    transform: translateY(-2px);
-    filter: brightness(1.03);
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.btn-primary, .btn-success, .btn-warning, .commerce-checkout, .commerce-buy, .commerce-add):disabled {
-    transform: none;
-    filter: grayscale(.35) opacity(.65);
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.btn-back-glass, .mpl-back-pill, .mp-back-pill, .coach-back-pill, .ba-back, .btn-outline-secondary, .btn-outline-light) {
+/* --------------------------------------------- 7) دکمه‌ها (آبی برند، توپر) */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn-primary, .ss-btn, .commerce-checkout, .commerce-add, .commerce-buy, .renew-btn) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
     min-height: 44px;
-    padding: 9px 15px !important;
-    border: 1px solid color-mix(in srgb, var(--g-primary) 30%, transparent) !important;
-    border-radius: 14px !important;
-    background-color: color-mix(in srgb, var(--g-nested-solid) 18%, transparent) !important;
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    font-weight: 750 !important;
-    text-decoration: none !important;
-    box-shadow:
-        0 12px 20px -16px color-mix(in srgb, var(--g-text) 60%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 75%, transparent) !important;
+    padding: 10px 18px !important;
+    border-radius: var(--mg-r-sm) !important;
+    border: 1px solid var(--mg-action-edge) !important;
+    background-color: var(--mg-action) !important;
+    background-image: linear-gradient(135deg, var(--mg-action), var(--mg-action-hi)) !important;
+    color: var(--mg-on-action) !important;
+    -webkit-text-fill-color: var(--mg-on-action) !important;
+    font-weight: 800 !important;
+    font-size: .84rem !important;
+    text-shadow: none !important;
+    box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--mg-action) 72%, transparent), inset 0 1px 0 rgba(255, 255, 255, .26) !important;
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
 
-/* ---------- ۶) جدول‌ها ---------- */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .table {
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn-primary, .ss-btn, .commerce-checkout, .commerce-add, .commerce-buy, .renew-btn):hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+    box-shadow: 0 14px 26px -14px color-mix(in srgb, var(--mg-action) 78%, transparent), inset 0 1px 0 rgba(255, 255, 255, .3) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn-primary, .ss-btn, .commerce-checkout, .commerce-add, .commerce-buy, .renew-btn):active {
+    transform: scale(.985);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.btn-primary, .ss-btn, .commerce-checkout, .commerce-add, .commerce-buy, .renew-btn):disabled {
+    opacity: .55;
+    transform: none;
+    filter: grayscale(.15);
+}
+
+/* دکمه‌های ثانویه/شبحی */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-secondary,
+    .btn-outline-secondary,
+    .btn-outline-info,
+    .btn-outline-light,
+    .btn-back-glass,
+    .coach-back-pill,
+    .mpl-back-pill,
+    .mp-back-pill,
+    .ba-back,
+    .ba-btn-ghost,
+    .ath-btn-ghost,
+    .ss-btn-cancel,
+    .btn-all-menu,
+    .tf-filterbtn,
+    .ath-btn,
+    .ba-btn,
+    .ba-help-btn,
+    .rp-btn
+) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 9px 16px !important;
+    border-radius: var(--mg-r-sm) !important;
+    border: 1px solid var(--mg-line) !important;
+    background-color: var(--mg-field) !important;
+    background-image: none !important;
+    color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text) !important;
+    font-weight: 700 !important;
+    font-size: .82rem !important;
+    text-shadow: none !important;
+    box-shadow: var(--mg-groove) !important;
+    transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .btn-secondary, .btn-outline-secondary, .btn-outline-info, .btn-outline-light,
+    .btn-back-glass, .coach-back-pill, .mpl-back-pill, .mp-back-pill, .ba-back,
+    .ba-btn-ghost, .ath-btn-ghost, .ss-btn-cancel, .btn-all-menu,
+    .tf-filterbtn, .ath-btn, .ba-btn, .ba-help-btn, .rp-btn
+):hover {
+    border-color: var(--mg-panel-border-hi) !important;
+    background-color: var(--mg-soft-hi) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-filterbtn.has-filter {
+    border-color: var(--mg-panel-border-hi) !important;
+    background-color: var(--mg-soft-hi) !important;
+    color: var(--g-primary) !important;
+    -webkit-text-fill-color: var(--g-primary) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .btn-danger {
+    min-height: 44px;
+    border-radius: var(--mg-r-sm) !important;
+    font-weight: 800;
+}
+
+/* --------------------------------------------------------- 8) چیپ و قرص‌ها */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .membership-chip,
+    .status-chip,
+    .ss-time-pill,
+    .tf-pill,
+    .ss-date-pill,
+    .sans-pill,
+    .mpl-badge,
+    .mp-badge,
+    .mp-pill,
+    .mp-pill-sm,
+    .ba-id-chip,
+    .ba-chip,
+    .ba-m-badge,
+    .ms-chip-out,
+    .commerce-count,
+    .commerce-kicker,
+    .mp-entry-count,
+    .ss-day-count,
+    .tf-filtercount,
+    .badge-active,
+    .badge-inactive
+) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+    padding: 4px 11px !important;
+    border-radius: var(--mg-pill) !important;
+    border: 1px solid color-mix(in srgb, var(--g-primary) 24%, transparent) !important;
+    background-color: color-mix(in srgb, var(--g-primary) 9%, transparent) !important;
+    background-image: none !important;
+    color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text) !important;
+    font-size: .73rem !important;
+    font-weight: 700 !important;
+    white-space: nowrap;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    .membership-chip, .status-chip, .ss-time-pill, .tf-pill, .ss-date-pill, .sans-pill,
+    .mpl-badge, .mp-badge, .mp-pill, .mp-pill-sm, .ba-id-chip, .ba-chip, .ba-m-badge,
+    .ms-chip-out, .commerce-count, .commerce-kicker, .mp-entry-count, .ss-day-count
+) i {
+    color: var(--g-primary) !important;
+    font-size: .82rem;
+    line-height: 1;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.badge-active, .badge-inactive, .badge-credit, .badge-debit) {
+    border: 1px solid var(--mg-line-soft) !important;
+}
+
+/* --------------------------------------------------------------- 9) فرم‌ها */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-main :is(
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=submit]):not([type=button]):not([type=hidden]),
+    select,
+    textarea,
+    .form-control,
+    .form-select,
+    .input-group-text,
+    .ba-input,
+    .ba-select,
+    .commerce-quantity
+) {
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: var(--mg-r-sm) !important;
+    border: 1px solid var(--mg-line) !important;
+    background-color: var(--mg-field) !important;
+    background-image: none !important;
+    color: var(--g-text) !important;
+    -webkit-text-fill-color: var(--g-text) !important;
+    box-shadow: var(--mg-groove) !important;
+    font-size: .86rem;
+    text-shadow: none !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-main :is(
+    input, select, textarea, .form-control, .form-select, .ba-input
+):focus {
+    border-color: var(--mg-panel-border-hi) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-primary) 14%, transparent) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.form-control, .ba-input, textarea)::placeholder {
+    color: var(--mg-muted-2) !important;
+    -webkit-text-fill-color: var(--mg-muted-2) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .form-label {
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--mg-muted) !important;
+    -webkit-text-fill-color: var(--mg-muted) !important;
+    margin-bottom: 6px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .input-group > :not(:first-child) {
+    border-start-start-radius: 0 !important;
+    border-end-start-radius: 0 !important;
+    border-start-end-radius: var(--mg-r-sm) !important;
+    border-end-end-radius: var(--mg-r-sm) !important;
+}
+
+/* --------------------------------------------- 10) تب‌ها و سگمنت‌ها (قرص) */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.nav-tabs-custom, .ss-tabs, .tf-tabs) {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    padding: 5px !important;
+    margin-bottom: 14px !important;
+    border: 1px solid var(--mg-line-soft) !important;
+    border-bottom: 1px solid var(--mg-line-soft) !important;
+    border-radius: var(--mg-pill) !important;
+    background-color: var(--mg-soft) !important;
+    background-image: none !important;
+    box-shadow: var(--mg-groove) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.nav-tabs-custom, .ss-tabs, .tf-tabs) > :is(.nav-item, .ss-tab, .tf-tab) {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0 !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.nav-tabs-custom .nav-link, .ss-tab, .tf-tab) {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px !important;
+    padding: 9px 10px !important;
+    border: 1px solid transparent !important;
+    border-radius: var(--mg-pill) !important;
+    background: transparent !important;
+    color: var(--mg-muted) !important;
+    -webkit-text-fill-color: var(--mg-muted) !important;
+    font-size: .8rem !important;
+    font-weight: 700 !important;
+    white-space: nowrap;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.nav-tabs-custom .nav-link.active, .ss-tab.active, .tf-tab.active) {
+    border-color: var(--mg-panel-border) !important;
+    background-color: var(--mg-field) !important;
+    background-image: none !important;
+    color: var(--g-primary) !important;
+    -webkit-text-fill-color: var(--g-primary) !important;
+    box-shadow: 0 2px 8px -4px rgba(9, 20, 40, .28), var(--mg-groove) !important;
+}
+
+/* ---------------------------------------------------------- 11) جدول‌ها */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.table, .member-finance-table) {
+    margin-bottom: 0;
+    background: transparent !important;
+    color: var(--g-text) !important;
     --bs-table-bg: transparent;
     --bs-table-color: var(--g-text);
-    margin-bottom: 0;
-    color: var(--g-text) !important;
+    --bs-table-border-color: var(--mg-line-soft);
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .table > thead th {
-    padding: 10px 12px !important;
-    border-bottom: 1px solid color-mix(in srgb, var(--g-primary) 26%, transparent) !important;
-    background-color: color-mix(in srgb, var(--g-primary) 15%, transparent) !important;
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    font-size: .78rem !important;
-    font-weight: 800 !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .table > tbody td {
-    padding: 11px 12px !important;
-    border-top: 1px solid color-mix(in srgb, var(--g-primary) 13%, transparent) !important;
-    border-bottom: 0 !important;
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.table, .member-finance-table) > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+    padding: 11px 12px;
+    border-color: var(--mg-line-soft) !important;
     background-color: transparent !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .table-striped > tbody > tr:nth-of-type(odd) > * {
-    background-color: color-mix(in srgb, var(--g-surface-solid) 10%, transparent) !important;
-    --bs-table-accent-bg: transparent;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .table > tbody > tr:hover > * {
-    background-color: color-mix(in srgb, var(--g-primary) 10%, transparent) !important;
-}
-
-/* ---------- ۷) نشان‌ها و رنگ‌های وضعیت ---------- */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .badge {
-    padding: 5px 10px !important;
-    border: 1px solid color-mix(in srgb, var(--g-primary) 32%, transparent) !important;
-    border-radius: 999px !important;
-    background-color: color-mix(in srgb, var(--g-primary) 14%, transparent) !important;
     color: var(--g-text) !important;
     -webkit-text-fill-color: var(--g-text) !important;
-    font-weight: 750 !important;
+    font-size: .82rem;
+    vertical-align: middle;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.text-danger, .text-success, .text-info, .text-warning) {
-    -webkit-text-fill-color: currentColor !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.table, .member-finance-table) > thead > tr > th {
+    font-size: .75rem !important;
+    font-weight: 700 !important;
+    color: var(--mg-muted) !important;
+    -webkit-text-fill-color: var(--mg-muted) !important;
+    border-bottom: 1px solid var(--mg-line) !important;
+    white-space: nowrap;
 }
 
-/* ---------- ۸) فروشگاه / بوفه / بلیت / خدمات ---------- */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.commerce-panel, .commerce-cart-panel) {
-    border-radius: 26px !important;
-    border: 1px solid color-mix(in srgb, var(--g-primary) 30%, transparent) !important;
-    background-color: color-mix(in srgb, var(--g-card-solid) 58%, transparent) !important;
-    background-image:
-        radial-gradient(96% 78% at 16% -20%, color-mix(in srgb, var(--g-surface-solid) 86%, transparent), transparent 62%),
-        linear-gradient(158deg,
-            color-mix(in srgb, var(--g-card-solid) 76%, transparent) 0%,
-            color-mix(in srgb, var(--g-nested-solid) 64%, transparent) 58%,
-            color-mix(in srgb, var(--g-primary) 20%, transparent) 100%) !important;
-    box-shadow:
-        0 28px 48px -28px color-mix(in srgb, var(--g-text) 64%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 94%, transparent),
-        inset 0 -22px 34px -28px color-mix(in srgb, var(--g-primary) 72%, transparent) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(1.25) !important;
-    backdrop-filter: blur(20px) saturate(1.25) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: var(--mg-soft) !important;
+    box-shadow: none !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.commerce-panel-head, .commerce-cart-head) {
-    /* نوار عنوان باید روشن و خوانا باشد؛ گرادیان تیرهٔ قبلی متن را کم‌کنتراست می‌کرد */
-    padding: 8px 12px !important;
-    border: 1px solid color-mix(in srgb, var(--g-primary) 18%, transparent) !important;
-    border-radius: 14px !important;
-    background-color: color-mix(in srgb, var(--g-surface-solid) 24%, transparent) !important;
-    background-image: linear-gradient(135deg,
-        color-mix(in srgb, var(--g-primary) 12%, transparent),
-        color-mix(in srgb, var(--g-surface-solid) 26%, transparent)) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .table > tbody > tr:hover > * {
+    background-color: var(--mg-soft-hi) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .table-responsive {
+    border-radius: var(--mg-r-sm);
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* --------------------------------------------------------- 12) صفحهٔ خانه */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home > * {
+    margin-bottom: 0 !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .home-profile-card > .card-body {
+    padding: 16px 18px !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home #dashFullName {
+    font-size: 1.06rem;
+    font-weight: 800;
+    line-height: 1.6;
+    margin-bottom: 8px !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .home-avatar-wrap {
+    width: 76px;
+    height: 76px;
+    flex: 0 0 76px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .home-avatar-wrap .avatar-circle {
+    width: 76px;
+    height: 76px;
+    border-radius: 24px;
+    background: linear-gradient(150deg,
+        color-mix(in srgb, var(--g-primary) 12%, #fff),
+        color-mix(in srgb, var(--g-primary) 26%, #fff));
+    color: var(--g-primary);
+    box-shadow: var(--mg-panel-shadow);
+    border: 1px solid var(--mg-panel-border);
+}
+
+/* منوی کارت‌دار دسکتاپ */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home #navMenu {
+    --bs-gutter-x: 12px;
+    --bs-gutter-y: 12px;
+    margin-bottom: 2px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home #navMenu .nav-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 100%;
+    padding: 18px 10px !important;
+    border-radius: var(--mg-r) !important;
+    border: 1px solid var(--mg-panel-border) !important;
+    background-color: var(--mg-panel) !important;
+    background-image: var(--mg-panel-img) !important;
+    box-shadow: var(--mg-panel-shadow), inset 0 1px 0 var(--mg-panel-top) !important;
+    color: var(--g-text) !important;
+    text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home #navMenu .nav-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--mg-panel-border-hi) !important;
+    box-shadow: var(--mg-panel-shadow-hi), inset 0 1px 0 var(--mg-panel-top) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.member-home #navMenu .nav-icon, .member-home .mp-entry-icon, .member-home .credit-icon) {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: var(--mg-r-sm);
+    border: 1px solid var(--mg-line-soft);
+    background: var(--mg-soft);
+    color: var(--g-primary) !important;
+    font-size: 1.32rem;
+    box-shadow: none !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home #navMenu .nav-title {
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--g-text) !important;
+    text-align: center;
+    line-height: 1.55;
+}
+
+/* کاروسل سه‌بعدی: فقط سطح؛ هندسه و transform با JS است */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-stage {
+    height: 292px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-card {
+    border-radius: 24px !important;
+    border: 1px solid var(--mg-panel-border) !important;
+    background-color: var(--mg-panel) !important;
+    background-image: var(--mg-panel-img) !important;
+    box-shadow: var(--mg-panel-shadow), inset 0 1px 0 var(--mg-panel-top) !important;
+    color: var(--g-text) !important;
+    text-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-card:not(.cf-active) {
+    opacity: .82;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-card.cf-active {
+    opacity: 1;
+    border-color: var(--mg-panel-border-hi) !important;
+    box-shadow: var(--mg-panel-shadow-hi), inset 0 1px 0 var(--mg-panel-top) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-title {
+    font-size: .9rem;
+    font-weight: 800;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-icon {
+    color: var(--g-primary);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-dot {
+    background: color-mix(in srgb, var(--g-text) 22%, transparent);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-dot.on {
+    background: var(--g-primary);
+}
+
+/* منوی «همه بخش‌ها» */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-backdrop {
+    background: rgba(9, 20, 40, .34) !important;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+html[data-theme="dark"] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-backdrop {
+    background: rgba(0, 0, 0, .55) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-panel {
+    background: transparent !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-header {
+    color: var(--g-text) !important;
+    font-size: .95rem;
+    font-weight: 800;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-close {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    border: 1px solid var(--mg-line);
+    background: var(--mg-field) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 6px;
+    border-radius: var(--mg-r) !important;
+    border: 1px solid var(--mg-panel-border) !important;
+    background-color: var(--mg-panel) !important;
+    background-image: var(--mg-panel-img) !important;
+    box-shadow: var(--mg-panel-shadow) !important;
     color: var(--g-text) !important;
     -webkit-text-fill-color: var(--g-text) !important;
+    text-decoration: none;
+    font-size: .78rem;
+    font-weight: 700;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.commerce-panel-title, .commerce-cart-title, .commerce-hero h1, .commerce-kicker) {
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-item .am-icon {
+    color: var(--g-primary) !important;
+}
+
+/* کارت‌های برنامهٔ تمرین / شروع تمرین */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.member-home .mp-entry, .mpl-card) {
+    display: block;
+    padding: 0 !important;
+    border-radius: var(--mg-r-lg) !important;
+    border: 1px solid var(--mg-panel-border) !important;
+    background-color: var(--mg-panel) !important;
+    background-image: var(--mg-panel-img) !important;
+    box-shadow: var(--mg-panel-shadow), inset 0 1px 0 var(--mg-panel-top) !important;
     color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
+    text-decoration: none;
+    overflow: hidden;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .commerce-hero {
-    border-radius: 26px !important;
-    border: 1px solid color-mix(in srgb, var(--g-primary) 30%, transparent) !important;
-    background-color: color-mix(in srgb, var(--g-card-solid) 52%, transparent) !important;
-    background-image:
-        radial-gradient(120% 130% at 6% -20%, color-mix(in srgb, var(--g-surface-solid) 78%, transparent), transparent 62%),
-        linear-gradient(140deg,
-            color-mix(in srgb, var(--g-primary) 40%, transparent) 0%,
-            color-mix(in srgb, var(--g-nested-solid) 55%, transparent) 62%,
-            color-mix(in srgb, var(--g-surface-solid) 34%, transparent) 100%) !important;
-    box-shadow:
-        0 26px 44px -28px color-mix(in srgb, var(--g-text) 62%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 88%, transparent),
-        inset 0 -20px 30px -26px color-mix(in srgb, var(--g-primary) 70%, transparent) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.member-home .mp-entry, .mpl-card)::before,
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.member-home .mp-entry, .mpl-card)::after {
+    content: none !important;
+    background: none !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .commerce-notice {
-    border: 1px solid color-mix(in srgb, var(--g-primary) 26%, transparent) !important;
-    border-radius: 16px !important;
-    background-color: color-mix(in srgb, var(--g-nested-solid) 18%, transparent) !important;
-    color: var(--g-text) !important;
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 70%, transparent) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.member-home .mp-entry, .mpl-card):hover {
+    transform: translateY(-2px);
+    border-color: var(--mg-panel-border-hi) !important;
+    box-shadow: var(--mg-panel-shadow-hi), inset 0 1px 0 var(--mg-panel-top) !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .commerce-category-button.active {
-    border-color: color-mix(in srgb, var(--g-primary) 55%, transparent) !important;
-    background-image: linear-gradient(135deg,
-        var(--g-primary) 0%,
-        color-mix(in srgb, var(--g-primary) 78%, var(--g-surface-solid)) 60%,
-        color-mix(in srgb, var(--g-surface-solid) 92%, transparent) 100%) !important;
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    box-shadow:
-        0 10px 18px -14px color-mix(in srgb, var(--g-text) 60%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 82%, transparent),
-        inset 0 -3px 0 var(--g-primary) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .mp-entry-inner {
+    padding: 16px 18px !important;
+    gap: 13px;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .commerce-count {
-    border: 1px solid color-mix(in srgb, var(--g-primary) 35%, transparent) !important;
-    background-color: color-mix(in srgb, var(--g-primary) 15%, transparent) !important;
-    color: var(--g-text) !important;
-    border-radius: 999px !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.commerce-price, .commerce-card-title, .commerce-product-title, .commerce-cart-item-name, .commerce-total strong) {
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .mp-entry-title {
+    margin-bottom: 3px !important;
+    font-size: .95rem !important;
     font-weight: 800 !important;
+    line-height: 1.6;
+    color: var(--g-text) !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.commerce-card-subtitle, .commerce-cart-item-meta, .commerce-kicker, .commerce-stock) {
-    color: color-mix(in srgb, var(--g-text) 70%, transparent) !important;
-    -webkit-text-fill-color: color-mix(in srgb, var(--g-text) 70%, transparent) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .mp-entry-sub {
+    font-size: .76rem !important;
+    line-height: 1.75 !important;
+    color: var(--mg-muted) !important;
 }
 
-/* ---------- ۹) تمدید / ثبت‌نام دوره ---------- */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .cat-item.active {
-    border-color: color-mix(in srgb, var(--g-primary) 55%, transparent) !important;
-    background-image: linear-gradient(135deg,
-        var(--g-primary) 0%,
-        color-mix(in srgb, var(--g-surface-solid) 90%, transparent) 100%) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .mp-entry-right {
+    color: var(--g-primary) !important;
+    font-size: 1rem !important;
+    gap: 8px !important;
+}
+
+/* کارت‌های اعتبار / سانس‌ها */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .credit-card {
+    border-radius: var(--mg-r-lg) !important;
+    border: 1px solid var(--mg-panel-border) !important;
+    background-color: var(--mg-panel) !important;
+    background-image: var(--mg-panel-img) !important;
+    box-shadow: var(--mg-panel-shadow), inset 0 1px 0 var(--mg-panel-top) !important;
+    text-shadow: none !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .credit-label {
+    font-size: .76rem;
+    font-weight: 700;
+    color: var(--mg-muted) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .credit-amount {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: var(--mg-r-sm) !important;
+    border: 1px solid var(--mg-line-soft) !important;
+    background: var(--mg-soft) !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .credit-value {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--g-text) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .credit-unit {
+    font-size: .68rem;
+    font-weight: 600;
+    color: var(--mg-muted) !important;
+}
+
+/* مودال تک جلسه / تعرفه‌ها: شیت شیشه‌ای، کارت‌های داخلش پنل مرجع */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.modal-content, .ss-confirm-panel, .summary-modal-content) {
+    border-radius: var(--mg-r-lg) !important;
+    border: 1px solid var(--mg-glass-line) !important;
+    background-color: var(--mg-glass) !important;
+    background-image: var(--mg-glass-img) !important;
+    box-shadow: var(--mg-glass-shadow), inset 0 1px 0 var(--mg-glass-line) !important;
+    color: var(--g-text) !important;
+    -webkit-backdrop-filter: var(--mg-blur) !important;
+    backdrop-filter: var(--mg-blur) !important;
+    overflow: hidden;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .modal-header {
+    padding: 16px 18px !important;
+    border-bottom: 1px solid var(--mg-line-soft) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .modal-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .98rem !important;
+    font-weight: 800 !important;
     color: var(--g-text) !important;
     -webkit-text-fill-color: var(--g-text) !important;
-    box-shadow:
-        0 10px 18px -14px color-mix(in srgb, var(--g-text) 60%, transparent),
-        inset 0 -3px 0 var(--g-primary) !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.renew-info-box, .empty-state) {
-    color: color-mix(in srgb, var(--g-text) 82%, transparent) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .modal-title i {
+    color: var(--g-primary) !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .cal-table :is(th, td) {
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .modal-footer {
+    padding: 14px 18px !important;
+    border-top: 1px solid var(--mg-line-soft) !important;
+    background: transparent !important;
+    gap: 8px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .btn-close {
+    opacity: .75;
+}
+
+/* کارت سانس = همان کارت «خرید تک جلسه» */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ss-card, .tf-card) {
+    padding: 14px 16px !important;
+    margin-bottom: 12px !important;
+    border-radius: 18px !important;
+    border: 1px solid var(--mg-panel-border) !important;
+    background-color: var(--mg-panel) !important;
+    background-image: var(--mg-panel-img) !important;
+    box-shadow: var(--mg-panel-shadow), inset 0 1px 0 var(--mg-panel-top) !important;
     color: var(--g-text) !important;
-    border-color: color-mix(in srgb, var(--g-primary) 18%, transparent) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    transition: border-color .18s ease, box-shadow .18s ease;
 }
 
-/* ---------- ۱۰) برنامهٔ تمرینی ---------- */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .mp-day {
-    border-radius: 20px !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ss-card, .tf-card):hover {
+    border-color: var(--mg-panel-border-hi) !important;
+    box-shadow: var(--mg-panel-shadow-hi), inset 0 1px 0 var(--mg-panel-top) !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.mp-day-head, .mpl-head) {
-    border-bottom: 1px solid color-mix(in srgb, var(--g-primary) 22%, transparent) !important;
-    background-color: transparent !important;
-    background-image: linear-gradient(135deg,
-        color-mix(in srgb, var(--g-primary) 34%, transparent),
-        color-mix(in srgb, var(--g-surface-solid) 22%, transparent)) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ss-title, .tf-title) {
+    font-size: .92rem !important;
+    font-weight: 800 !important;
+    line-height: 1.6;
     color: var(--g-text) !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .mpf-chip {
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ss-sub, .tf-sub, .tf-detail) {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+    font-size: .76rem !important;
+    line-height: 1.7 !important;
+    color: var(--mg-muted) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ss-sub i, .tf-sub i, .tf-detail i) {
+    color: var(--g-primary) !important;
+    font-size: .8rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ss-price, .tf-price) {
+    font-size: .88rem !important;
+    font-weight: 800 !important;
+    color: color-mix(in srgb, var(--g-primary) 45%, var(--g-text)) !important;
+    -webkit-text-fill-color: color-mix(in srgb, var(--g-primary) 45%, var(--g-text)) !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ss-empty, .tf-empty) {
+    padding: 26px 12px !important;
+    color: var(--mg-muted) !important;
+    font-size: .82rem;
+    text-align: center;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ss-empty-icon, .tf-empty-icon) {
+    font-size: 2.4rem;
+    color: color-mix(in srgb, var(--g-text) 22%, transparent);
+    margin-bottom: 8px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) #singleSessionList,
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) #tarefeList {
+    max-height: 420px;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(#singleSessionList, #tarefeList, .ss-days, .tf-fp-list)::-webkit-scrollbar {
+    display: none;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-filterpanel {
+    padding: 14px !important;
+    margin-bottom: 12px;
+    border-radius: var(--mg-r) !important;
+    border: 1px solid var(--mg-line-soft) !important;
+    background: var(--mg-soft) !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-check {
     min-height: 44px;
-    border: 1px solid color-mix(in srgb, var(--g-primary) 26%, transparent) !important;
-    border-radius: 14px !important;
-    background-color: color-mix(in srgb, var(--g-nested-solid) 18%, transparent) !important;
+    padding: 9px 12px !important;
+    border-radius: var(--mg-r-sm) !important;
+    border: 1px solid var(--mg-line-soft) !important;
+    background: var(--mg-field) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-check:has(input:checked) {
+    border-color: var(--mg-panel-border-hi) !important;
+    background: var(--mg-soft-hi) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-check-name {
+    font-size: .8rem !important;
+    font-weight: 700 !important;
     color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    transition: transform .2s ease, background-color .2s ease, border-color .2s ease;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .mpf-chip.mpf-on {
-    border-color: color-mix(in srgb, var(--g-primary) 55%, transparent) !important;
-    background-image: linear-gradient(135deg,
-        var(--g-primary) 0%,
-        color-mix(in srgb, var(--g-surface-solid) 90%, transparent) 100%) !important;
-    box-shadow:
-        0 10px 18px -14px color-mix(in srgb, var(--g-text) 60%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 80%, transparent) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.tf-fp-link, .tf-filterlabel) {
+    color: var(--g-primary) !important;
+    -webkit-text-fill-color: var(--g-primary) !important;
+    font-size: .76rem;
+    font-weight: 700;
 }
 
-/* ---------- ۱۱) باشگاه / تحلیل بدن / پیام‌ها ---------- */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ath-card {
-    border-radius: 22px !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-confirm-icon {
+    font-size: 2.2rem;
+    color: var(--g-primary);
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.ath-card-title, .ba-card-title) {
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-confirm-text {
+    margin-top: 8px;
+    font-size: .88rem;
+    font-weight: 600;
+    line-height: 1.9;
     color: var(--g-text) !important;
-    border-bottom: 1px solid color-mix(in srgb, var(--g-primary) 20%, transparent) !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.ms-card-unread) {
-    border-color: color-mix(in srgb, var(--g-primary) 58%, transparent) !important;
-    box-shadow:
-        0 20px 30px -22px color-mix(in srgb, var(--g-text) 62%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 90%, transparent),
-        inset 0 -12px 18px -16px color-mix(in srgb, var(--g-primary) 80%, transparent) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-confirm-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
 }
 
-/* ---------- ۱۲) دسترس‌پذیری و موبایل ---------- */
-html[data-theme] body.member-ui :is(button, a, input, select, textarea, [tabindex]):focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--g-primary) 75%, transparent);
-    outline-offset: 2px;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-confirm-btns > * {
+    flex: 1 1 0;
 }
 
-@media (max-width: 480px) {
-    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.card, .glass-card, .purple-style, .modal-content, .commerce-panel, .commerce-cart-panel, .commerce-hero) {
-        border-radius: 22px !important;
+/* ------------------------------------------------ 13) صفحات خرید (کامرس) */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px !important;
+    overflow: hidden;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-hero::after {
+    content: none !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-hero h1 {
+    margin: 8px 0 6px;
+    font-size: clamp(1.05rem, 4.4vw, 1.4rem) !important;
+    font-weight: 800 !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.commerce-hero p, .commerce-card-subtitle, .commerce-product-subtitle) {
+    margin: 0;
+    font-size: .8rem !important;
+    line-height: 1.85 !important;
+    color: var(--mg-muted) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-hero-icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border-radius: var(--mg-r);
+    border: 1px solid var(--mg-line-soft);
+    background: var(--mg-soft);
+    color: var(--g-primary);
+    font-size: 1.7rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px !important;
+    border-radius: var(--mg-r) !important;
+    border: 1px solid var(--mg-line-soft) !important;
+    background: var(--mg-soft) !important;
+    color: var(--mg-muted) !important;
+    font-size: .78rem;
+    line-height: 1.8;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-notice i {
+    color: var(--g-primary);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-panel,
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-cart-panel {
+    padding: 16px !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.commerce-panel-title, .commerce-cart-title) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .9rem !important;
+    font-weight: 800 !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.commerce-panel-title, .commerce-cart-title) i {
+    color: var(--g-primary) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-panel-head,
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-cart-head {
+    padding: 0 0 12px !important;
+    border-bottom: 1px solid var(--mg-line-soft) !important;
+    border-radius: 0 !important;
+    margin-bottom: 14px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-store-layout {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 992px) {
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-store-layout {
+        grid-template-columns: 232px minmax(0, 1fr);
+        align-items: start;
     }
 }
 
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 576px) {
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.commerce-card, .commerce-product-card) {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px !important;
+    border-radius: var(--mg-r-lg) !important;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.commerce-card, .commerce-product-card):hover {
+    transform: translateY(-2px);
+    border-color: var(--mg-panel-border-hi) !important;
+    box-shadow: var(--mg-panel-shadow-hi), inset 0 1px 0 var(--mg-panel-top) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.commerce-card-title, .commerce-product-title) {
+    font-size: .92rem !important;
+    font-weight: 800 !important;
+    line-height: 1.6;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.commerce-card-icon, .commerce-product-icon) {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 auto;
+    border-radius: var(--mg-r-sm);
+    border: 1px solid var(--mg-line-soft);
+    background: var(--mg-soft);
+    color: var(--g-primary) !important;
+    font-size: 1.25rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-price,
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-price * {
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: color-mix(in srgb, var(--g-primary) 45%, var(--g-text)) !important;
+    -webkit-text-fill-color: color-mix(in srgb, var(--g-primary) 45%, var(--g-text)) !important;
+    font-weight: 800 !important;
+    font-size: .9rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.commerce-add, .commerce-buy) {
+    min-height: 44px;
+    border-radius: var(--mg-r-sm) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    grid-column: 1 / -1;
+    padding: 22px 12px;
+    border-radius: var(--mg-r-sm);
+    border: 1px dashed var(--mg-line);
+    background: var(--mg-soft);
+    color: var(--mg-muted) !important;
+    font-size: .82rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-category-button {
+    min-height: 44px;
+    padding: 9px 14px;
+    border-radius: var(--mg-pill) !important;
+    border: 1px solid var(--mg-line) !important;
+    background: var(--mg-field) !important;
+    color: var(--mg-muted) !important;
+    -webkit-text-fill-color: var(--mg-muted) !important;
+    font-size: .78rem;
+    font-weight: 700;
+    transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-category-button.active {
+    border-color: var(--mg-panel-border-hi) !important;
+    background: var(--mg-soft-hi) !important;
+    color: var(--g-primary) !important;
+    -webkit-text-fill-color: var(--g-primary) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-cart-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--mg-r-sm);
+    border: 1px solid var(--mg-line-soft);
+    background: var(--mg-soft);
+    margin-bottom: 8px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-cart-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--mg-line-soft);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-total {
+    font-size: .8rem;
+    color: var(--mg-muted);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-total strong {
+    color: var(--g-text);
+    font-weight: 800;
+}
+
+/* ------------------------------------------------------ 14) گزارش‌ها (مالی) */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-reports {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-reports-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .rgh-summary {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 14px;
+}
+
+@media (min-width: 768px) {
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .rgh-summary {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .rgh-stat {
+    padding: 12px 14px !important;
+    border-radius: var(--mg-r-sm) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .rgh-lbl {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--mg-muted) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .rgh-num {
+    font-size: .98rem;
+    font-weight: 800;
+    color: var(--g-text) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-finance-table tr.finance-record {
+    display: table-row !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .finance-label {
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .finance-description {
+    font-size: .74rem;
+    color: var(--mg-muted) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .finance-amount {
+    font-size: .86rem;
+    font-weight: 800;
+    color: var(--g-text) !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .trf-card {
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .trf-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--mg-line-soft);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .trf-dday {
+    font-weight: 800;
+    color: var(--g-text);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .trf-drow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--mg-line-soft);
+    font-size: .8rem;
+    color: var(--mg-muted);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .trf-num {
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text);
+    font-weight: 700;
+}
+
+/* تقویم تردد */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .att-cal-panel {
+    border-radius: var(--mg-r-lg) !important;
+    border: 1px solid var(--mg-glass-line) !important;
+    background-color: var(--mg-glass) !important;
+    background-image: var(--mg-glass-img) !important;
+    box-shadow: var(--mg-glass-shadow) !important;
+    -webkit-backdrop-filter: var(--mg-blur) !important;
+    backdrop-filter: var(--mg-blur) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .att-day {
+    min-height: 40px;
+    border-radius: 12px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .att-day.att-on {
+    border-color: var(--mg-panel-border-hi) !important;
+    background: var(--mg-soft-hi) !important;
+    color: var(--g-primary) !important;
+    font-weight: 800;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .att-day.att-off {
+    opacity: .42;
+}
+
+/* ------------------------------------------------------------- 15) پیام‌ها */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ms-card {
+    padding: 14px 16px !important;
+    border-radius: var(--mg-r) !important;
+    margin-bottom: 10px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ms-card-unread {
+    border-color: var(--mg-panel-border-hi) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ms-avatar {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 14px;
+    border: 1px solid var(--mg-line-soft);
+    background: var(--mg-soft);
+    color: var(--g-primary) !important;
+    font-size: 1.05rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ms-name {
+    font-size: .86rem;
+    font-weight: 800;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ms-preview, .ms-date) {
+    font-size: .75rem;
+    color: var(--mg-muted) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ms-unread {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--g-primary) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ms-empty {
+    padding: 30px 12px;
+    text-align: center;
+    color: var(--mg-muted) !important;
+    font-size: .84rem;
+}
+
+/* -------------------------------------------- 16) پروفایل و برنامهٔ تمرین */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.profile-card, .member-profile) {
+    padding: 18px !important;
+    border-radius: var(--mg-r-lg) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.mpl-head, .mp-day-head) {
+    padding: 16px 18px !important;
+    border-bottom: 1px solid var(--mg-line-soft) !important;
+    background: transparent !important;
+    border-radius: var(--mg-r-lg) var(--mg-r-lg) 0 0;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mpl-card {
+    padding: 0 !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.mpl-body, .mp-day-body) {
+    padding: 14px 18px 16px !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.mpl-title, .mp-day-title, .mpl-coach, .mp-coach) {
+    color: var(--g-text) !important;
+    font-weight: 800;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.mpl-period, .mp-period, .mpl-stat, .mp-note, .mp-info) {
+    color: var(--mg-muted) !important;
+    font-size: .78rem;
+    line-height: 1.8;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mpl-stats {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 18px 16px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mpl-stat {
+    padding: 10px 12px;
+    border-radius: var(--mg-r-sm);
+    border: 1px solid var(--mg-line-soft);
+    background: var(--mg-soft);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mpl-stat b {
+    display: block;
+    color: var(--g-text);
+    font-size: .95rem;
+    font-weight: 800;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mp-day {
+    padding: 0 !important;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mp-ex {
+    padding: 12px 14px;
+    border-radius: var(--mg-r-sm);
+    border: 1px solid var(--mg-line-soft);
+    background: var(--mg-soft);
+    margin-bottom: 8px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mp-ex-name {
+    color: var(--g-text) !important;
+    font-weight: 800;
+    font-size: .86rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.mp-combo, .mpf-chip, .mpf-bar) {
+    border: 1px solid var(--mg-line-soft) !important;
+    background: var(--mg-field) !important;
+    border-radius: var(--mg-r-sm) !important;
+    color: var(--g-text) !important;
+}
+
+/* ------------------------------------------------- 17) شروع تمرین (Athlete) */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ath-card, .ath-stat, .ath-session-bar) {
+    padding: 16px !important;
+    border-radius: var(--mg-r-lg) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ath-card-title {
+    padding-bottom: 12px !important;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--mg-line-soft) !important;
+    color: var(--g-text) !important;
+    font-weight: 800 !important;
+    font-size: .9rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ath-stat {
+    padding: 12px 14px !important;
+    text-align: center;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ath-stat .ath-stat-value,
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ath-stats b {
+    color: var(--g-text) !important;
+    font-weight: 800;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ath-rest, .ath-checkin-ok) {
+    border: 1px solid var(--mg-line-soft) !important;
+    background: var(--mg-soft) !important;
+    border-radius: var(--mg-r) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ex-row, .acmb, .acmb-btn, .acmb-menu) {
+    border: 1px solid var(--mg-line-soft) !important;
+    background: var(--mg-field) !important;
+    border-radius: var(--mg-r-sm) !important;
+    color: var(--g-text) !important;
+    box-shadow: none !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ath-progress-bar-bg {
+    background: var(--mg-soft-hi) !important;
+    border-radius: var(--mg-pill) !important;
+    overflow: hidden;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ath-progress-bar-fill {
+    background-image: linear-gradient(90deg, var(--g-primary), color-mix(in srgb, var(--g-primary) 62%, #fff)) !important;
+}
+
+/* خلاصهٔ تمرین */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .sum-row {
+    padding: 10px 12px;
+    border-radius: var(--mg-r-sm);
+    border: 1px solid var(--mg-line-soft);
+    background: var(--mg-soft);
+    margin-bottom: 8px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .sum-name {
+    color: var(--g-text) !important;
+    font-weight: 700;
+    font-size: .82rem;
+}
+
+/* --------------------------------------------- 18) تحلیل بدن (BodyAnalysis) */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ba-header {
+    padding: 18px !important;
+    border-radius: var(--mg-r-lg) !important;
+    border: 1px solid var(--mg-panel-border) !important;
+    background-color: var(--mg-panel) !important;
+    background-image: var(--mg-panel-img) !important;
+    box-shadow: var(--mg-panel-shadow), inset 0 1px 0 var(--mg-panel-top) !important;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ba-card, .ba-latest-item) {
+    padding: 16px !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ba-card-title {
+    color: var(--g-text) !important;
+    font-weight: 800;
+    font-size: .9rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ba-label, .ba-field-hint, .ba-card-hint, .ba-m-label, .ba-latest-title, .ba-note) {
+    color: var(--mg-muted) !important;
+    -webkit-text-fill-color: var(--mg-muted) !important;
+    font-size: .76rem;
+    line-height: 1.8;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ba-m-value, .ba-latest-primary) {
+    color: var(--g-text) !important;
+    font-weight: 800;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ba-metric, .ba-highlight) {
+    border: 1px solid var(--mg-line-soft) !important;
+    background: var(--mg-soft) !important;
+    border-radius: var(--mg-r-sm) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ba-help-dialog {
+    border-radius: var(--mg-r-lg) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ba-table > :is(thead, tbody) > tr > :is(th, td) {
+    border-color: var(--mg-line-soft) !important;
+    color: var(--g-text) !important;
+}
+
+/* ------------------------------------------ 19) فوکوس، حرکت کم، موبایل */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+    a, button, .cf-card, input, select, textarea, .commerce-category-button, .nav-tabs-custom .nav-link, .ss-card, .allmenu-item
+):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--g-primary) 76%, transparent) !important;
+    outline-offset: 3px !important;
+    border-radius: var(--mg-r-sm);
+}
+
 @media (prefers-reduced-motion: reduce) {
-    html[data-theme] body.member-ui * {
-        transition: none !important;
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+        .cf-card, .nav-card, .mp-entry, .btn-all-menu, .mpl-card, .commerce-card, .commerce-product-card,
+        .ss-card, .tf-card, .btn-primary, .ss-btn, .commerce-checkout
+    ) {
+        transition-duration: .001s !important;
+        transform: none !important;
         animation: none !important;
     }
 }
 
+@media (max-width: 767.98px) {
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(
+        .card, .glass-card, .commerce-panel, .commerce-cart-panel, .ath-card, .ba-card,
+        .mpl-card, .ms-card, .member-reports-card, .commerce-hero
+    ) {
+        border-radius: var(--mg-r) !important;
+    }
+
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-main {
+        padding-right: max(12px, env(safe-area-inset-right));
+        padding-left: max(12px, env(safe-area-inset-left));
+    }
+
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .commerce-hero-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 1.45rem;
+    }
+
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ss-card, .tf-card) {
+        padding: 13px 14px !important;
+    }
+
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .cf-stage {
+        height: 268px;
+    }
+}
+
+/* اندازه‌های خیلی باریک: چیپ‌ها و تیترها نشکنند */
+@media (max-width: 380px) {
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.nav-tabs-custom .nav-link, .ss-tab, .tf-tab) {
+        font-size: .74rem !important;
+        gap: 4px;
+    }
+
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .home-avatar-wrap,
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .home-avatar-wrap .avatar-circle {
+        width: 64px !important;
+        height: 64px !important;
+        flex-basis: 64px !important;
+    }
+}
+
 /* ============================================================
-   ۱۳) صفحهٔ تحلیل بدن — لایه‌بندی رنگ، عمق و جداسازی متن
+   20) ساختار اجزای صفحهٔ خانه (هندسه و چیدمان)
+   ------------------------------------------------------------
+   پیش‌تر داخل بلوک <style> صفحهٔ خانه بود؛ برای یک‌دست شدن زنجیرهٔ
+   استایل‌ها به این شیت منتقل شد. فقط چیدمان/هندسه است و سطح‌ها همان
+   توکن‌های بالای این فایل را مصرف می‌کنند.
    ============================================================ */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.ba-card, .ba-chart-box, .ba-help-dialog) {
-    border-radius: 26px !important;
-    border: 1px solid transparent !important;
-    background-color: color-mix(in srgb, var(--g-card-solid) 58%, transparent) !important;
-    background-image:
-        radial-gradient(96% 78% at 16% -20%, color-mix(in srgb, var(--g-surface-solid) 86%, transparent), transparent 62%),
-        radial-gradient(120% 92% at 100% 118%, color-mix(in srgb, var(--g-primary) 30%, transparent), transparent 66%),
-        linear-gradient(158deg,
-            color-mix(in srgb, var(--g-card-solid) 76%, transparent) 0%,
-            color-mix(in srgb, var(--g-nested-solid) 64%, transparent) 58%,
-            color-mix(in srgb, var(--g-primary) 20%, transparent) 100%) !important;
-    box-shadow:
-        0 28px 48px -28px color-mix(in srgb, var(--g-text) 64%, transparent),
-        0 8px 18px -14px color-mix(in srgb, var(--g-text) 38%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 94%, transparent),
-        inset 0 -22px 34px -28px color-mix(in srgb, var(--g-primary) 70%, transparent) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(1.25) !important;
-    backdrop-filter: blur(20px) saturate(1.25) !important;
-    color: var(--g-text) !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .avatar-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 2.1rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* کاروسل: هندسهٔ ثابت — جای transform را JS می‌گیرد */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .cf-stage {
+    position: relative;
+    perspective: 900px;
+    overflow: hidden;
+    touch-action: pan-y;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .cf-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 236px;
+    height: 236px;
+    margin: -118px 0 0 -118px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    transform-style: preserve-3d;
+    transition: transform .55s cubic-bezier(.22,.9,.35,1.1), opacity .45s;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .cf-icon {
+    font-size: 3.2rem;
+    line-height: 1;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .cf-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transition: all .3s;
+    cursor: pointer;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .cf-dot.on {
+    transform: scale(1.3);
+}
+
+/* منوی «همه بخش‌ها» */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    display: none;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-overlay.open {
+    display: block;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-backdrop {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity .3s;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-overlay.open .allmenu-backdrop {
+    opacity: 1;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-panel {
+    position: absolute;
+    inset: 0;
+    padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+@media (min-width: 576px) {
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-item {
+    opacity: 0;
+    transform: translateY(24px) scale(.96);
+    transition: opacity .35s ease, transform .4s cubic-bezier(.22,.9,.35,1.15);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-overlay.open .allmenu-item {
+    opacity: 1;
+    transform: none;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .allmenu-item .am-icon {
+    font-size: 1.8rem;
+    line-height: 1;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) body.menu-open {
     overflow: hidden;
 }
 
-/* عنوان کارت: نوار رنگی مستقل از بدنهٔ کارت */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-card > .ba-card-title {
-    margin: -18px -18px 16px !important;
-    padding: 14px 18px !important;
-    border-bottom: 1px solid color-mix(in srgb, var(--g-primary) 26%, transparent) !important;
-    border-radius: 26px 26px 0 0 !important;
-    background-color: transparent !important;
-    background-image: linear-gradient(135deg,
-        color-mix(in srgb, var(--g-primary) 44%, transparent),
-        color-mix(in srgb, var(--g-surface-solid) 26%, transparent)) !important;
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    font-size: .95rem !important;
-    font-weight: 800 !important;
-    text-shadow: 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 45%, transparent);
+/* کارت‌های میان‌بر خانه */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .mp-entry-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-card > .ba-card-title > i {
-    width: 34px;
-    height: 34px;
-    display: inline-grid;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .mp-entry-info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .mp-entry-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .btn-all-menu {
+    padding: 7px 18px !important;
+    border-radius: 999px !important;
+    min-height: 40px;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+/* کارت سانس‌های فعال */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .sans-card {
+    position: relative;
+    padding: 16px !important;
+    overflow: hidden;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .sans-name {
+    font-size: 1rem !important;
+    font-weight: 800 !important;
+    line-height: 1.6;
+    color: var(--g-text) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home :is(.sans-coach, .sans-meta) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: .77rem !important;
+    line-height: 1.8 !important;
+    color: var(--mg-muted) !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home :is(.sans-coach i, .sans-meta i) {
+    color: var(--g-primary) !important;
+}
+
+/* گرید اعتبارها */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .credit-card .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .credit-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .credit-icon {
+    width: 42px;
+    height: 42px;
+    overflow: hidden;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-home .credit-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* مودال تک جلسه: چیدمان ردیف‌ها و روزها */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) :is(.ss-row, .tf-row) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-days {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-day {
+    flex: 0 0 auto;
+    text-align: center;
+    border-radius: var(--mg-r-sm);
+    padding: 8px 14px;
+    border: 1px solid var(--mg-line);
+    background: var(--mg-field);
+    color: var(--g-text);
+    cursor: pointer;
+    transition: border-color .18s ease, background-color .18s ease;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-day .ss-day-name {
+    display: block;
+    font-size: .78rem;
+    font-weight: 800;
+    color: var(--g-text);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-day .ss-day-date {
+    display: block;
+    font-size: .68rem;
+    margin-top: 2px;
+    color: var(--mg-muted);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-day .ss-day-count {
+    display: inline-block;
+    margin-top: 5px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-day.active {
+    border-color: var(--mg-panel-border-hi);
+    background: var(--mg-soft-hi);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-day.active .ss-day-count {
+    border-color: var(--mg-panel-border-hi);
+    background: var(--mg-field);
+    color: var(--g-primary);
+}
+
+/* فیلتر رشته‌ها */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-filterbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-fp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-fp-list {
+    max-height: 190px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-check input {
+    display: none;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-check-box {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    border-radius: 6px;
+    border: 1.5px solid var(--mg-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    transition: all .15s;
+    font-size: .8rem;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .tf-check input:checked + .tf-check-box {
+    background: var(--g-primary);
+    border-color: var(--g-primary);
+    color: #fff;
+}
+
+/* اورلی تأیید */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    display: none;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-confirm-overlay.open {
+    display: block;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-confirm-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 20, 40, .38);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .ss-confirm-panel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(92%, 380px);
+    padding: 26px 22px;
+    text-align: center;
+    animation: mgPop .25s cubic-bezier(.22,.9,.35,1.2);
+}
+
+@keyframes mgPop {
+    from { transform: translate(-50%, -50%) scale(.92); opacity: 0; }
+    to   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+/* ============================================================
+   21) هندسهٔ پوستهٔ پنل (هدر + نوار پایین + مودال خروج)
+   ------------------------------------------------------------
+   این قواعد پیش‌تر داخل دو بلوک <style> در _Layout بودند و حالا
+   تنها منبعشان همین شیت است.
+   ============================================================ */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) {
+    overflow-x: clip;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .navbar.mh2 {
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    padding: 0 !important;
+    transition: transform .38s cubic-bezier(.22,.9,.35,1), box-shadow .3s;
+    will-change: transform;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2.mh-hidden {
+    transform: translateY(-118%);
+    box-shadow: none;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-inner {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-top-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 auto;
+    margin-inline-start: auto;
+    margin-inline-end: 0;
+    min-width: 0;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    text-decoration: none;
+    color: var(--g-text);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-logo-wrap {
+    display: grid;
     place-items: center;
     flex: 0 0 auto;
-    border-radius: 12px;
-    border: 1px solid transparent;
-    background-image: linear-gradient(148deg,
-        color-mix(in srgb, var(--g-surface-solid) 92%, transparent),
-        color-mix(in srgb, var(--g-primary) 28%, transparent)) !important;
-    box-shadow:
-        0 8px 14px -10px color-mix(in srgb, var(--g-text) 60%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 95%, transparent) !important;
-    color: color-mix(in srgb, var(--g-primary) 85%, var(--g-text)) !important;
+    width: 46px;
+    height: 46px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-title {
+    font-size: clamp(.82rem, 3.4vw, 1rem);
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--g-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-sub {
+    font-size: clamp(.56rem, 2.4vw, .66rem);
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: var(--mg-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-club {
+    display: inline-block;
+    max-width: min(44vw, 20rem);
+    font-size: clamp(.76rem, 2.6vw, .92rem);
+    font-weight: 800;
+    color: var(--g-text);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-sep {
+    display: none;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-bio {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: 0 !important;
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-clock {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .7rem;
+    flex-wrap: wrap;
+    color: var(--mg-muted);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-clock b {
+    font-size: .78rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+}
+
+@media (max-width: 700px) {
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-club {
+        max-width: 38vw;
+    }
+}
+
+@media (max-width: 520px) {
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-title {
+        font-size: .9rem;
+    }
+
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-sub {
+        font-size: .55rem;
+    }
+
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-logo-wrap,
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-logo {
+        width: 40px;
+        height: 40px;
+    }
+
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-club {
+        font-size: .78rem;
+        max-width: 36vw;
+    }
+}
+
+@media (max-width: 430px) {
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-clock {
+        gap: 5px;
+        font-size: .64rem;
+    }
+
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-clock b {
+        font-size: .7rem;
+    }
+
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-bio {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (max-width: 340px) {
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mh2-club {
+        display: none;
+    }
+}
+
+/* نوار پایین شناور (فقط موبایل) */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .bottom-nav {
+    position: fixed;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(14px, calc(env(safe-area-inset-left) + 6px));
+    right: max(14px, calc(env(safe-area-inset-right) + 6px));
+    z-index: 1030;
+    display: flex;
+    justify-content: space-around;
+    align-items: stretch;
+    padding: 6px 8px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .bn-item {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    transition: color .3s, transform .15s;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .bn-item:active {
+    transform: scale(.92);
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .bn-glow {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 34px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--g-primary);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--g-primary) 70%, transparent);
+    transform: translateX(-200px) translateX(-50%);
+    transition: transform .5s cubic-bezier(.22,.9,.35,1.15), opacity .3s;
+    opacity: 0;
+    pointer-events: none;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .bn-glow.show {
+    opacity: 1;
+}
+
+@media (max-width: 767.98px) {
+    html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+}
+/* --------- جدول مالی: اسکرول افقی داخلی، نه فشرده‌شدن ستون‌ها --------- */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-finance-list {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding: 0 2px;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-finance-table {
+    min-width: 560px;
+    margin-bottom: 0;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-finance-table > :is(thead, tbody) > tr > :is(th, td) {
+    white-space: nowrap;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-finance-table .finance-description,
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-finance-table td:nth-child(3) {
+    white-space: normal;
+    min-width: 132px;
+    line-height: 1.75;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-finance-table > :is(thead, tbody) > tr > :is(th, td) {
+    padding: 11px 10px;
+    font-size: .78rem;
+    white-space: nowrap !important;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-finance-table td:nth-child(2) :is(.badge, span) {
+    white-space: nowrap !important;
+}
+
+/* مبلغ: متن پررنگ ساده (بدون قرص رنگی) — هم‌سو با قیمت کارت‌های مرجع */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .finance-amount-value {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .finance-currency {
+    margin-inline-start: 4px;
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--mg-muted) !important;
+    -webkit-text-fill-color: var(--mg-muted) !important;
+}
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-finance-table td:nth-child(3) {
+    white-space: normal !important;
+    min-width: 132px;
+}
+
+/* قیمت در کارت تمدید: متن پررنگ برند، بدون کادر */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .renew-price {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: color-mix(in srgb, var(--g-primary) 45%, var(--g-text)) !important;
+    -webkit-text-fill-color: color-mix(in srgb, var(--g-primary) 45%, var(--g-text)) !important;
+    font-size: .88rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .renew-price i {
+    color: var(--g-primary) !important;
     font-size: .95rem;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-card-title .ba-card-hint {
-    color: color-mix(in srgb, var(--g-text) 66%, transparent) !important;
+/* آیکون روی کاشیِ پررنگ (کارت تحلیل بدن در خانه) سفید می‌ماند */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .mp-entry-icon[style] i {
+    color: #fff !important;
 }
 
-/* چیپ‌های هویتی */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-id-chip {
-    min-height: 34px;
-    padding: 6px 14px !important;
-    border: 1px solid transparent !important;
-    border-radius: 999px !important;
-    background-color: color-mix(in srgb, var(--g-card-solid) 46%, transparent) !important;
-    background-image: linear-gradient(150deg,
-        color-mix(in srgb, var(--g-surface-solid) 34%, transparent),
-        transparent 70%,
-        color-mix(in srgb, var(--g-primary) 16%, transparent)) !important;
-    box-shadow:
-        0 10px 18px -16px color-mix(in srgb, var(--g-text) 60%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 78%, transparent) !important;
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    font-weight: 750 !important;
+/* دکمهٔ بستن: آیکون SVG بوت‌استرپ برگردد (پوسته‌های قبلی background-image را پاک کرده بودند) */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .btn-close {
+    background-color: transparent !important;
+    background-image: var(--bs-btn-close-bg) !important;
+    background-size: .9em auto !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    opacity: .72;
+    filter: none !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-id-chip.ba-chip-name {
-    background-image: linear-gradient(135deg,
-        var(--g-primary) 0%,
-        color-mix(in srgb, var(--g-surface-solid) 88%, transparent) 100%) !important;
-    box-shadow:
-        0 12px 20px -16px color-mix(in srgb, var(--g-text) 60%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 82%, transparent) !important;
+html[data-theme="dark"] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .btn-close {
+    filter: invert(1) grayscale(1) brightness(2) !important;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-id-chip i {
-    color: color-mix(in srgb, var(--g-primary) 80%, var(--g-text)) !important;
+/* جدول‌های عمومی پنل عضو: ستون‌ها به عرض غیرقابل‌خوان فشرده نشوند */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-main .table-responsive > .table > :is(thead, tbody) > tr > th {
+    white-space: nowrap;
 }
 
-/* کاشی‌های نتیجه */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-metric {
-    border: 1px solid transparent !important;
-    border-radius: 18px !important;
-    background-color: color-mix(in srgb, var(--g-card-solid) 46%, transparent) !important;
-    background-image: linear-gradient(158deg,
-        color-mix(in srgb, var(--g-surface-solid) 34%, transparent) 0%,
-        transparent 62%,
-        color-mix(in srgb, var(--g-primary) 18%, transparent) 100%) !important;
-    box-shadow:
-        0 16px 24px -20px color-mix(in srgb, var(--g-text) 58%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 80%, transparent),
-        inset 0 -12px 18px -16px color-mix(in srgb, var(--g-primary) 65%, transparent) !important;
-    padding: 40px 12px 16px !important;
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-main .table-responsive > .table > :is(thead, tbody) > tr > td {
+    min-width: 72px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: keep-all;
+    line-height: 1.7;
 }
 
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-metric:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--g-primary) 45%, transparent) !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-metric .ba-m-value {
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    font-size: 1.5rem !important;
-    text-shadow: 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 40%, transparent);
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.ba-metric .ba-m-label, .ba-metric .ba-m-unit) {
-    color: color-mix(in srgb, var(--g-text) 68%, transparent) !important;
-    -webkit-text-fill-color: color-mix(in srgb, var(--g-text) 68%, transparent) !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-metric .ba-m-badge {
-    border: 1px solid transparent !important;
-    background-color: color-mix(in srgb, var(--g-primary) 18%, transparent) !important;
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 65%, transparent) !important;
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-}
-
-/* تب‌ها و چیپ‌های نمودار */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-chip {
-    min-height: 42px;
-    padding: 7px 14px !important;
-    border: 1px solid transparent !important;
-    border-radius: 13px !important;
-    background-color: color-mix(in srgb, var(--g-nested-solid) 18%, transparent) !important;
-    background-image: linear-gradient(150deg,
-        color-mix(in srgb, var(--g-surface-solid) 22%, transparent),
-        transparent 82%) !important;
-    color: color-mix(in srgb, var(--g-text) 78%, transparent) !important;
-    -webkit-text-fill-color: color-mix(in srgb, var(--g-text) 78%, transparent) !important;
-    font-weight: 750 !important;
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 55%, transparent) !important;
-    transition: transform .2s ease, background-color .2s ease;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-chip.active {
-    background-image: linear-gradient(135deg,
-        var(--g-primary) 0%,
-        color-mix(in srgb, var(--g-primary) 78%, var(--g-surface-solid)) 60%,
-        color-mix(in srgb, var(--g-surface-solid) 92%, transparent) 100%) !important;
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    box-shadow:
-        0 10px 18px -14px color-mix(in srgb, var(--g-text) 60%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 82%, transparent),
-        inset 0 -3px 0 var(--g-primary) !important;
-}
-
-/* نمودار: قاب و راهنما */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-chart-box {
-    padding: 16px !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-legend {
-    color: color-mix(in srgb, var(--g-text) 72%, transparent) !important;
-    font-weight: 650 !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-empty {
-    color: color-mix(in srgb, var(--g-text) 62%, transparent) !important;
-}
-
-/* جدول اندازه‌گیری‌ها */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-table-wrap {
-    border: 1px solid transparent !important;
-    border-radius: 16px !important;
-    background-color: color-mix(in srgb, var(--g-card-solid) 40%, transparent) !important;
-    background-image: linear-gradient(158deg,
-        color-mix(in srgb, var(--g-surface-solid) 20%, transparent),
-        transparent 80%) !important;
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 60%, transparent) !important;
-    overflow: hidden;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-table thead th {
-    background-color: color-mix(in srgb, var(--g-primary) 16%, transparent) !important;
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    border-bottom: 1px solid color-mix(in srgb, var(--g-primary) 22%, transparent) !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-table tbody td {
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-    border-top: 1px solid color-mix(in srgb, var(--g-primary) 12%, transparent) !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-note {
-    border: 1px solid transparent !important;
-    border-radius: 16px !important;
-    background-color: color-mix(in srgb, var(--g-primary) 12%, transparent) !important;
-    background-image: linear-gradient(150deg,
-        color-mix(in srgb, var(--g-surface-solid) 24%, transparent),
-        transparent 85%) !important;
-    color: var(--g-text) !important;
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 65%, transparent) !important;
-}
-
-/* آخرین اندازه‌گیری‌ها */
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) .ba-latest-item {
-    border: 1px solid transparent !important;
-    border-radius: 16px !important;
-    background-color: color-mix(in srgb, var(--g-card-solid) 44%, transparent) !important;
-    background-image: linear-gradient(158deg,
-        color-mix(in srgb, var(--g-surface-solid) 26%, transparent),
-        transparent 78%) !important;
-    box-shadow:
-        0 12px 20px -18px color-mix(in srgb, var(--g-text) 55%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--g-surface-solid) 70%, transparent) !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.ba-latest-title, .ba-latest-measurement, .ba-m-value, .ba-latest-primary) {
-    color: var(--g-text) !important;
-    -webkit-text-fill-color: var(--g-text) !important;
-}
-
-html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app) :is(.ba-latest-date, .ba-m-unit) {
-    color: color-mix(in srgb, var(--g-text) 64%, transparent) !important;
-    -webkit-text-fill-color: color-mix(in srgb, var(--g-text) 64%, transparent) !important;
+/* جدول‌های اسکرول‌پذیر: عرض کمتر از این، ستون‌ها را فشرده نکن */
+html[data-theme] body.member-ui:not(#lu):not(#mt-theme):not(#app):not(#edge1):not(#edge2):not(#__ds) .member-main .table-responsive > .table {
+    min-width: 480px;
 }
